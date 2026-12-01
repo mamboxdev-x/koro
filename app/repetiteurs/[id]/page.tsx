@@ -87,8 +87,8 @@ export default async function FicheRepetiteur({ params }: { params: Promise<{ id
             <p className="text-gris">Les demandes se font depuis un compte élève ou parent.</p>
           ) : (
             <div className="flex flex-wrap gap-3">
-              <Link href="/inscription?role=parent" className="bouton">Créer un compte</Link>
-              <Link href="/connexion" className="bouton bouton-clair">Se connecter</Link>
+              <Link href={`/inscription?role=parent&next=/repetiteurs/${r.id}`} className="bouton">Créer un compte</Link>
+              <Link href={`/connexion?next=/repetiteurs/${r.id}`} className="bouton bouton-clair">Se connecter</Link>
             </div>
           )}
         </aside>

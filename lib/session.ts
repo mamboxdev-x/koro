@@ -26,8 +26,8 @@ export const session = cache(async () => {
   return { supabase, user, profil };
 });
 
-export async function sessionObligatoire() {
+export async function sessionObligatoire(retour = "/tableau-de-bord") {
   const s = await session();
-  if (!s) redirect("/connexion");
+  if (!s) redirect(`/connexion?next=${encodeURIComponent(retour)}`);
   return s;
 }

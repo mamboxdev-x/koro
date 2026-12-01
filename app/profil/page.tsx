@@ -8,7 +8,7 @@ export const metadata = { title: "Mon profil de répétiteur" };
 export const dynamic = "force-dynamic";
 
 export default async function Profil() {
-  const { supabase, user, profil } = await sessionObligatoire();
+  const { supabase, user, profil } = await sessionObligatoire("/profil");
   if (profil.role !== "repetiteur") redirect("/tableau-de-bord");
   const [{ data: r }, { data: c }] = await Promise.all([
     supabase.from("profils_repetiteurs").select("*").eq("id", user.id).maybeSingle(),

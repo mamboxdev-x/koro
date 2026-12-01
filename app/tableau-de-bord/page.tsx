@@ -37,7 +37,8 @@ const STATUTS: Record<Demande["statut"], string> = {
 const dateCourte = (iso: string) =>
   new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long", timeZone: "Africa/Abidjan" }).format(new Date(iso));
 
-export default async function TableauDeBord() {
+export default async function TableauDeBord({ searchParams }: { searchParams: Promise<{ mdp?: string }> }) {
+  const { mdp } = await searchParams;
   const { supabase, user, profil } = await sessionObligatoire();
   const estRepetiteur = profil.role === "repetiteur";
   const estFamille = profil.role === "eleve" || profil.role === "parent";
@@ -71,6 +72,7 @@ export default async function TableauDeBord() {
   return (
     <div className="mx-auto max-w-6xl px-5 py-10">
       <h1 className="text-4xl font-extrabold">Salut, {profil.nom.split(" ")[0]}.</h1>
+      {mdp && <p role="status" className="mt-4 rounded-lg bg-bic/10 px-3 py-2 text-sm font-bold text-bic">Ton nouveau mot de passe est enregistré.</p>}
 
       {profil.role === "admin" && (
         <p className="mt-4">
