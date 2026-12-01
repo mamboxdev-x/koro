@@ -3,7 +3,7 @@ import Link from "next/link";
 // Mise en page commune des pages légales : colonne de lecture étroite, liens vers les autres pages.
 export const MAJ = "2 décembre 2026";
 export const EDITEUR = "ADJA Mambo David Eléazar";
-export const CONTACT = "hackadevrwx@gmail.com";
+export const CONTACT = "contact@problemeci.wiki";
 
 const PAGES = [
   { href: "/mentions-legales", label: "Mentions légales" },
