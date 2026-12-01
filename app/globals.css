@@ -3,6 +3,7 @@
 /*
   Kôrô s'inspire du cahier d'écolier : papier blanc, lignes Seyès bleues,
   marge rouge, encre bleue du stylo à bille, rouge du correcteur, surligneur.
+  La signature ivoirienne vient de la toile de Korhogo (figures peintes sénoufo).
 */
 @theme {
   --color-papier: #fcfcf8;
@@ -16,6 +17,11 @@
   --color-gris: #5e6472;
   --color-rouge: #c8282d;
   --color-surligneur: #ffe45c;
+  /* Toile de Korhogo : coton écru, peinture brune. Le jaune donne la vie. */
+  --color-ecru: #efe4cb;
+  --color-brun: #3b2516;
+  --color-jaune: #ffc83d;
+  --color-jaune-fonce: #f0b419;
 
   --font-texte: "Atkinson Hyperlegible Next Variable", system-ui, sans-serif;
   --font-main: "Kalam", "Comic Sans MS", cursive;
@@ -74,12 +80,15 @@ h1, h2, h3 {
   justify-content: center;
   gap: 0.5rem;
   border-radius: 0.4rem;
-  background: var(--color-bic);
-  color: white;
-  padding: 0.7rem 1.1rem;
-  font-weight: 700;
+  background: var(--color-jaune);
+  color: var(--color-brun);
+  border: 2px solid var(--color-brun);
+  box-shadow: 3px 3px 0 var(--color-brun);
+  padding: 0.65rem 1.1rem;
+  font-weight: 800;
 }
-.bouton:hover { background: var(--color-bic-fonce); }
+.bouton:hover { background: var(--color-jaune-fonce); }
+.bouton:active { box-shadow: 1px 1px 0 var(--color-brun); transform: translate(2px, 2px); }
 .bouton:disabled { opacity: 0.6; }
 
 /* Trait de surligneur derrière un texte, légèrement de travers comme à la main. */
@@ -118,5 +127,6 @@ h1, h2, h3 {
   background: white;
   color: var(--color-bic);
   border: 2px solid var(--color-bic);
+  box-shadow: none;
 }
 .bouton-clair:hover { background: #eef2fb; }

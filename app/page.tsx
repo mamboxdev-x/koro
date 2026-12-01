@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Cameleon, Frise, Tortue } from "@/components/Korhogo";
 
 export const dynamic = "force-dynamic";
 
@@ -105,6 +106,8 @@ export default function Accueil() {
         </div>
       </section>
 
+      <Frise />
+
       <section className="mx-auto max-w-6xl px-5 py-16 md:py-20">
         <div className="grid gap-10 md:grid-cols-[1fr_1.4fr]">
           <h2 className="text-3xl md:text-4xl">Comment se passe un cours en ligne</h2>
@@ -119,10 +122,13 @@ export default function Accueil() {
         </div>
       </section>
 
-      <section className="bg-bic text-white">
+      <section className="bg-jaune text-brun">
         <div className="mx-auto grid max-w-6xl gap-8 px-5 py-16 md:grid-cols-[1fr_1.4fr] md:py-20">
-          <h2 className="text-3xl md:text-4xl">Un forfait de 1&nbsp;Go, ça part vite.</h2>
-          <div className="space-y-4 text-lg leading-8 text-white/90">
+          <div>
+            <h2 className="text-3xl md:text-4xl">Un forfait de 1&nbsp;Go, ça part vite.</h2>
+            <Tortue className="mt-6 h-16 w-auto" titre="Une tortue peinte, à la manière des toiles de Korhogo" />
+          </div>
+          <div className="space-y-4 text-lg leading-8">
             <p>
               Dans la classe, le mode économie de data est activé d&apos;office. Tu entends ton répétiteur et tu vois ce
               qu&apos;il montre à l&apos;écran, mais ton téléphone ne télécharge pas les caméras de toute la classe.
@@ -132,7 +138,8 @@ export default function Accueil() {
         </div>
       </section>
 
-      <section className="mx-auto grid max-w-6xl gap-12 px-5 py-16 md:grid-cols-2 md:py-20">
+      <section className="relative mx-auto grid max-w-6xl gap-12 px-5 py-16 md:grid-cols-2 md:py-20">
+        <Cameleon className="absolute right-5 top-6 hidden h-14 w-auto opacity-90 md:block" />
         <div>
           <h2 className="text-2xl md:text-3xl">Vous êtes parent</h2>
           <p className="mt-3 text-lg leading-8 text-gris">
