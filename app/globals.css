@@ -1,0 +1,69 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ardoise: #14302a;
+  --color-ardoise-2: #1d4339;
+  --color-craie: #f6f5ef;
+  --color-brume: #dce5df;
+  --color-soleil: #f2b632;
+  --color-encre: #10201b;
+  --color-gris: #5b6b65;
+  --color-alerte: #b3261e;
+
+  --font-titre: "Bricolage Grotesque Variable", system-ui, sans-serif;
+  --font-texte: "Atkinson Hyperlegible", system-ui, sans-serif;
+}
+
+html {
+  font-family: var(--font-texte);
+  color: var(--color-encre);
+  background: var(--color-craie);
+}
+
+h1, h2, h3 {
+  font-family: var(--font-titre);
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-soleil);
+  outline-offset: 2px;
+}
+
+.champ {
+  width: 100%;
+  border: 2px solid var(--color-brume);
+  border-radius: 0.6rem;
+  background: white;
+  padding: 0.65rem 0.8rem;
+  font-size: 1rem;
+}
+.champ:focus {
+  border-color: var(--color-ardoise);
+  outline: none;
+}
+
+.bouton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 0.6rem;
+  background: var(--color-ardoise);
+  color: var(--color-craie);
+  padding: 0.7rem 1.1rem;
+  font-weight: 700;
+}
+.bouton:hover { background: var(--color-ardoise-2); }
+.bouton:disabled { opacity: 0.6; }
+
+.bouton-soleil {
+  background: var(--color-soleil);
+  color: var(--color-encre);
+}
+.bouton-soleil:hover { background: #e7a91f; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}
