@@ -27,6 +27,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             </Link>
             {s ? (
               <div className="flex items-center gap-4 text-sm">
+                <Link href="/repetiteurs" className="hidden font-bold text-bic underline-offset-4 hover:underline sm:inline">
+                  Répétiteurs
+                </Link>
                 <Link href="/tableau-de-bord" className="font-bold text-bic underline-offset-4 hover:underline">
                   Mon espace
                 </Link>
@@ -36,6 +39,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               </div>
             ) : (
               <div className="flex items-center gap-4 text-sm">
+                <Link href="/repetiteurs" className="hidden font-bold text-bic underline-offset-4 hover:underline sm:inline">
+                  Trouver un répétiteur
+                </Link>
                 <Link href="/connexion" className="font-bold text-bic underline-offset-4 hover:underline">
                   Se connecter
                 </Link>

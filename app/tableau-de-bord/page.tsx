@@ -1,73 +1,189 @@
+import Link from "next/link";
 import { CarteSeance } from "@/components/CarteSeance";
 import { FormulaireCode, FormulaireSeance } from "@/components/Formulaires";
+import { annulerDemande, repondreDemande } from "@/lib/actions-repetiteurs";
 import { sessionObligatoire } from "@/lib/session";
 import type { Seance } from "@/lib/seances";
+import { MODES, type Mode } from "@/lib/repetiteurs";
 
 export const metadata = { title: "Mon espace" };
 export const dynamic = "force-dynamic";
 
 const COLONNES = "id, repetiteur_id, titre, matiere, niveau, debut, duree_min, code, statut";
 
+type Demande = {
+  id: string;
+  famille_id: string;
+  repetiteur_id: string;
+  matiere: string;
+  niveau: string;
+  mode: Mode;
+  commune: string | null;
+  message: string;
+  telephone: string;
+  statut: "envoyee" | "acceptee" | "refusee" | "annulee";
+  cree_le: string;
+  famille?: { nom: string } | null;
+  repetiteur?: { nom: string } | null;
+};
+
+const STATUTS: Record<Demande["statut"], string> = {
+  envoyee: "En attente de réponse",
+  acceptee: "Acceptée",
+  refusee: "Refusée",
+  annulee: "Annulée",
+};
+
+const dateCourte = (iso: string) =>
+  new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long", timeZone: "Africa/Abidjan" }).format(new Date(iso));
+
 export default async function TableauDeBord() {
   const { supabase, user, profil } = await sessionObligatoire();
+  const estRepetiteur = profil.role === "repetiteur";
+  const estFamille = profil.role === "eleve" || profil.role === "parent";
   const ilYaDeuxHeures = new Date(Date.now() - 2 * 3600_000).toISOString();
 
-  let seances: Seance[] = [];
-  if (profil.role === "repetiteur") {
-    const { data } = await supabase.from("seances").select(COLONNES).eq("repetiteur_id", user.id).gte("debut", ilYaDeuxHeures).order("debut");
-    seances = (data ?? []) as Seance[];
-  } else if (profil.role === "eleve") {
-    // La RLS ne renvoie que les séances où l'élève est inscrit.
-    const { data } = await supabase.from("seances").select(COLONNES).gte("debut", ilYaDeuxHeures).order("debut");
-    seances = (data ?? []) as Seance[];
+  const [seancesRes, demandesRes, profilRes] = await Promise.all([
+    estRepetiteur
+      ? supabase.from("seances").select(COLONNES).eq("repetiteur_id", user.id).gte("debut", ilYaDeuxHeures).order("debut")
+      : profil.role === "eleve"
+        ? supabase.from("seances").select(COLONNES).gte("debut", ilYaDeuxHeures).order("debut")
+        : Promise.resolve({ data: [] }),
+    estRepetiteur
+      ? supabase.from("demandes").select("*, famille:profils!demandes_famille_id_fkey(nom)").eq("repetiteur_id", user.id).order("cree_le", { ascending: false }).limit(50)
+      : estFamille
+        ? supabase.from("demandes").select("*, repetiteur:profils!demandes_repetiteur_id_fkey(nom)").eq("famille_id", user.id).order("cree_le", { ascending: false }).limit(50)
+        : Promise.resolve({ data: [] }),
+    estRepetiteur ? supabase.from("profils_repetiteurs").select("publie").eq("id", user.id).maybeSingle() : Promise.resolve({ data: null }),
+  ]);
+  const seances = (seancesRes.data ?? []) as Seance[];
+  const demandes = (demandesRes.data ?? []) as Demande[];
+
+  // Téléphones des répétiteurs qui ont accepté (la RLS ne les montre qu'à ces familles).
+  const acceptees = demandes.filter((d) => d.statut === "acceptee").map((d) => d.repetiteur_id);
+  const telephones = new Map<string, string>();
+  if (estFamille && acceptees.length) {
+    const { data } = await supabase.from("contacts_repetiteurs").select("id, telephone").in("id", acceptees);
+    (data ?? []).forEach((c: { id: string; telephone: string }) => telephones.set(c.id, c.telephone));
   }
+  const enAttente = demandes.filter((d) => d.statut === "envoyee").length;
 
   return (
     <div className="mx-auto max-w-6xl px-5 py-10">
       <h1 className="text-4xl font-extrabold">Salut, {profil.nom.split(" ")[0]}.</h1>
-      <p className="mt-2 text-lg text-gris">
-        {profil.role === "repetiteur"
-          ? "Tes séances à venir et celles d'aujourd'hui."
-          : profil.role === "eleve"
-            ? "Tes cours à venir. Garde le code que ton répétiteur t'envoie."
-            : "Votre espace parent."}
-      </p>
 
-      <div className="mt-8 grid gap-10 md:grid-cols-[1fr_1.1fr]">
-        <section>
-          {profil.role === "repetiteur" && (
-            <>
-              <h2 className="text-2xl font-bold">Programmer une séance</h2>
-              <p className="mb-4 mt-1 text-gris">Tu recevras un code à 6 caractères à donner à tes élèves.</p>
-              <FormulaireSeance />
-            </>
-          )}
-          {profil.role === "eleve" && (
-            <>
-              <h2 className="text-2xl font-bold">Rejoindre une séance</h2>
-              <p className="mb-4 mt-1 text-gris">Entre le code que ton répétiteur t&apos;a donné.</p>
-              <FormulaireCode />
-            </>
-          )}
-          {profil.role === "parent" && (
-            <>
-              <h2 className="text-2xl font-bold">Suivre votre enfant</h2>
-              <p className="mt-2 text-gris">
-                Bientôt, vous pourrez relier le compte de votre enfant et voir ses séances et ses progrès.
-              </p>
-            </>
+      {profil.role === "admin" && (
+        <p className="mt-4">
+          <Link href="/admin" className="lien">Vérifier les répétiteurs</Link>
+        </p>
+      )}
+
+      {estRepetiteur && !profilRes.data?.publie && (
+        <div className="mt-6 rounded-xl border-2 border-bic bg-bic/5 p-5">
+          <p className="text-lg font-bold">Les familles ne te voient pas encore.</p>
+          <p className="mt-1 text-gris">Complète ton profil (matières, communes, présentation) et rends-le visible. L&apos;équipe le vérifie ensuite.</p>
+          <Link href="/profil" className="bouton mt-4">Compléter mon profil</Link>
+        </div>
+      )}
+      {estRepetiteur && profilRes.data?.publie && (
+        <p className="mt-3 text-gris">
+          {profil.verifie ? "Ton profil est visible dans la recherche." : "Ton profil est en cours de vérification."}{" "}
+          <Link href="/profil" className="lien">Modifier mon profil</Link>
+        </p>
+      )}
+
+      {estFamille && (
+        <div className="mt-6 flex flex-wrap items-center gap-4">
+          <Link href="/repetiteurs" className="bouton">Trouver un répétiteur</Link>
+          <span className="text-gris">par matière, niveau et commune.</span>
+        </div>
+      )}
+
+      {(estRepetiteur || estFamille) && (
+        <section className="mt-10">
+          <h2 className="text-2xl">
+            {estRepetiteur ? "Demandes reçues" : "Mes demandes"}
+            {enAttente > 0 && <span className="ml-2 rounded-full bg-bic px-2.5 py-0.5 align-middle text-sm text-white">{enAttente}</span>}
+          </h2>
+          {demandes.length === 0 ? (
+            <p className="mt-3 rounded-xl border-2 border-dashed border-ligne p-6 text-gris">
+              {estRepetiteur
+                ? "Aucune demande pour l'instant. Un profil complet et une bonne présentation attirent les familles."
+                : "Tu n'as encore contacté personne. Cherche un répétiteur et envoie-lui une demande."}
+            </p>
+          ) : (
+            <div className="mt-3 grid gap-3 md:grid-cols-2">
+              {demandes.map((d) => (
+                <article key={d.id} className="rounded-xl border-2 border-ligne bg-white p-5">
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <p className="text-lg font-extrabold">{estRepetiteur ? d.famille?.nom ?? "Famille" : d.repetiteur?.nom ?? "Répétiteur"}</p>
+                    <span className={`rounded px-2 py-0.5 text-sm font-bold ${d.statut === "acceptee" ? "bg-bic/10 text-bic" : d.statut === "envoyee" ? "bg-ligne text-encre" : "bg-rouge/10 text-rouge"}`}>
+                      {STATUTS[d.statut]}
+                    </span>
+                  </div>
+                  <p className="mt-1 text-sm text-gris">
+                    {d.matiere}, {d.niveau}. {MODES[d.mode]}
+                    {d.commune ? ` à ${d.commune}` : ""}. Envoyée le {dateCourte(d.cree_le)}.
+                  </p>
+                  <p className="mt-3 whitespace-pre-line">{d.message}</p>
+
+                  {estRepetiteur && (d.statut === "envoyee" || d.statut === "acceptee") && (
+                    <p className="mt-3 text-sm">
+                      Téléphone : <a href={`tel:${d.telephone.replace(/\s/g, "")}`} className="font-bold text-bic">{d.telephone}</a>
+                    </p>
+                  )}
+                  {estFamille && d.statut === "acceptee" && (
+                    <p className="mt-3 text-sm">
+                      {telephones.get(d.repetiteur_id) ? (
+                        <>
+                          Appelle ton répétiteur pour fixer les cours :{" "}
+                          <a href={`tel:${telephones.get(d.repetiteur_id)!.replace(/\s/g, "")}`} className="font-bold text-bic">
+                            {telephones.get(d.repetiteur_id)}
+                          </a>
+                        </>
+                      ) : (
+                        "Ton répétiteur va t'appeler."
+                      )}
+                    </p>
+                  )}
+
+                  {estRepetiteur && d.statut === "envoyee" && (
+                    <div className="mt-4 flex gap-3">
+                      <form action={repondreDemande.bind(null, d.id, true)}>
+                        <button className="bouton !py-2">Accepter</button>
+                      </form>
+                      <form action={repondreDemande.bind(null, d.id, false)}>
+                        <button className="bouton bouton-clair !py-2">Refuser</button>
+                      </form>
+                    </div>
+                  )}
+                  {estFamille && d.statut === "envoyee" && (
+                    <form action={annulerDemande.bind(null, d.id)} className="mt-3">
+                      <button className="text-sm font-bold text-rouge underline">Annuler la demande</button>
+                    </form>
+                  )}
+                </article>
+              ))}
+            </div>
           )}
         </section>
+      )}
 
-        {profil.role !== "parent" && (
+      {(estRepetiteur || profil.role === "eleve") && (
+        <div className="mt-14 grid gap-10 md:grid-cols-[1fr_1.1fr]">
           <section>
-            <h2 className="text-2xl font-bold">Mes prochaines séances</h2>
+            <h2 className="text-2xl">{estRepetiteur ? "Programmer un cours en ligne" : "Rejoindre un cours en ligne"}</h2>
+            <p className="mb-4 mt-1 text-gris">
+              {estRepetiteur
+                ? "Pour les familles qui ont choisi le cours en ligne. Tu reçois un code à leur envoyer."
+                : "Entre le code que ton répétiteur t'a envoyé."}
+            </p>
+            {estRepetiteur ? <FormulaireSeance /> : <FormulaireCode />}
+          </section>
+          <section>
+            <h2 className="text-2xl">Cours en ligne à venir</h2>
             {seances.length === 0 ? (
-              <p className="mt-3 rounded-xl border-2 border-dashed border-ligne p-6 text-gris">
-                {profil.role === "repetiteur"
-                  ? "Aucune séance programmée. Crée la première à gauche."
-                  : "Aucune séance pour l'instant. Demande le code à ton répétiteur."}
-              </p>
+              <p className="mt-3 rounded-xl border-2 border-dashed border-ligne p-6 text-gris">Aucun cours en ligne prévu.</p>
             ) : (
               <div className="mt-3 space-y-3">
                 {seances.map((s) => (
@@ -76,8 +192,8 @@ export default async function TableauDeBord() {
               </div>
             )}
           </section>
-        )}
-      </div>
+        </div>
+      )}
     </div>
   );
 }

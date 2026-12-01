@@ -73,9 +73,9 @@ function Exercice() {
 }
 
 const ETAPES = [
-  "Le répétiteur programme la séance. Kôrô lui donne un code de six lettres.",
-  "Il envoie ce code à ses élèves, par SMS ou sur WhatsApp.",
-  "À l'heure du cours, chacun entre dans la classe depuis son téléphone ou son ordinateur. On se voit, on s'entend, le répétiteur montre son écran, et ceux qui n'osent pas parler écrivent leur question.",
+  "Tu cherches par matière, par niveau et par commune. Chaque répétiteur affiché a été vérifié par l'équipe Kôrô : études, présentation, sérieux.",
+  "Tu lui envoies une demande en expliquant ton besoin. S'il accepte, vous recevez chacun le numéro de l'autre.",
+  "Vous vous mettez d'accord : il vient à la maison, ou vous faites cours en ligne dans la classe Kôrô, avec un mode qui économise la data.",
 ];
 
 export default function Accueil() {
@@ -87,12 +87,12 @@ export default function Accueil() {
             <p className="main text-xl leading-8 text-bic">{dateDuJour()}</p>
             <h1 className="mt-8 text-[2.6rem] leading-[1.05] md:text-6xl">Un répétiteur sérieux, chez toi ou en ligne.</h1>
             <p className="mt-6 max-w-[34rem] text-lg leading-8">
-              Kôrô met en relation les élèves et les répétiteurs de Côte d&apos;Ivoire. Quand le cours se fait en ligne,
-              il se passe ici, pas sur un lien perdu dans un groupe WhatsApp, et il consomme peu de data.
+              Kôrô t&apos;aide à trouver un répétiteur vérifié près de chez toi : étudiant brillant ou enseignant, il vient à la
+              maison. Si c&apos;est plus pratique, vous faites cours en ligne, directement sur Kôrô.
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
-              <Link href="/inscription?role=eleve" className="bouton text-lg">
-                Créer mon compte élève
+              <Link href="/repetiteurs" className="bouton text-lg">
+                Trouver un répétiteur
               </Link>
               <Link href="/inscription?role=repetiteur" className="font-bold text-bic underline decoration-2 underline-offset-4">
                 Je donne des cours
@@ -107,7 +107,7 @@ export default function Accueil() {
 
       <section className="mx-auto max-w-6xl px-5 py-16 md:py-20">
         <div className="grid gap-10 md:grid-cols-[1fr_1.4fr]">
-          <h2 className="text-3xl md:text-4xl">Comment se passe un cours en ligne</h2>
+          <h2 className="text-3xl md:text-4xl">Comment trouver ton répétiteur</h2>
           <ol className="space-y-7">
             {ETAPES.map((e, i) => (
               <li key={i} className="grid grid-cols-[2.5rem_1fr] gap-2">
@@ -136,8 +136,8 @@ export default function Accueil() {
         <div>
           <h2 className="text-2xl md:text-3xl">Vous êtes parent</h2>
           <p className="mt-3 text-lg leading-8 text-gris">
-            Vous payez des cours, vous voulez savoir s&apos;ils servent. Bientôt, vous verrez sur Kôrô les séances de votre
-            enfant et les notions qu&apos;il a travaillées. Vous pouvez déjà créer votre compte.
+            Vous cherchez quelqu&apos;un de sérieux pour votre enfant, qui vienne à la maison. Sur Kôrô, chaque répétiteur est
+            vérifié, et vous voyez ses études, ses matières et son tarif avant de le contacter.
           </p>
           <Link href="/inscription?role=parent" className="mt-4 inline-block font-bold text-bic underline decoration-2 underline-offset-4">
             Créer un compte parent
@@ -146,8 +146,8 @@ export default function Accueil() {
         <div>
           <h2 className="text-2xl md:text-3xl">Vous donnez des cours</h2>
           <p className="mt-3 text-lg leading-8 text-gris">
-            Vous avez des élèves à Cocody, à Yopougon ou à Bouaké&nbsp;? Faites cours en ligne sans vous déplacer, dans une
-            vraie salle de classe et pas un appel vidéo bricolé. Programmer une séance prend une minute.
+            Étudiant ou enseignant, créez votre profil : matières, niveaux, communes où vous vous déplacez. Une fois vérifié,
+            les familles vous trouvent. Et quand la distance est un problème, vous faites cours en ligne sur Kôrô.
           </p>
           <Link href="/inscription?role=repetiteur" className="mt-4 inline-block font-bold text-bic underline decoration-2 underline-offset-4">
             Créer un compte répétiteur
