@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 type Ligne = { id: string; nom: string; verifie: boolean; cree_le: string; profils_repetiteurs: ProfilRepetiteur | null };
 
 export default async function Admin() {
-  const { supabase, profil } = await sessionObligatoire();
+  const { supabase, profil } = await sessionObligatoire("/admin");
   if (profil.role !== "admin") redirect("/tableau-de-bord");
   const { data } = await supabase
     .from("profils")

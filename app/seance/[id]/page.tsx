@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 export default async function PageSeance({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
-  const { supabase, user } = await sessionObligatoire();
+  const { supabase, user } = await sessionObligatoire(`/seance/${id}`);
 
   const { data } = await supabase
     .from("seances")

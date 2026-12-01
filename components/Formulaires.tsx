@@ -1,7 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState, useState } from "react";
-import { connecter, creerSeance, inscrire, rejoindreAvecCode, type Etat } from "@/lib/actions";
+import ChampMotDePasse from "@/components/ChampMotDePasse";
+import { connecter, creerSeance, demanderReinitialisation, inscrire, nouveauMotDePasse, rejoindreAvecCode, type Etat } from "@/lib/actions";
 import { MATIERES, NIVEAUX } from "@/lib/seances";
 
 function Message({ etat }: { etat: Etat }) {
@@ -32,14 +34,15 @@ function Champ({ label, children }: { label: string; children: React.ReactNode }
 const ROLES = [
   { v: "eleve", titre: "Élève", detail: "Je veux suivre des cours" },
   { v: "repetiteur", titre: "Répétiteur", detail: "Je donne des cours" },
-  { v: "parent", titre: "Parent", detail: "Je suis mon enfant" },
+  { v: "parent", titre: "Parent", detail: "Pour mon enfant" },
 ];
 
-export function FormulaireInscription({ roleInitial }: { roleInitial?: string }) {
+export function FormulaireInscription({ roleInitial, next }: { roleInitial?: string; next?: string }) {
   const [etat, action, enCours] = useActionState(inscrire, undefined);
   const [role, setRole] = useState(ROLES.some((r) => r.v === roleInitial) ? roleInitial! : "eleve");
   return (
     <form action={action} className="space-y-4">
+      <input type="hidden" name="next" value={next ?? ""} />
       <fieldset>
         <legend className="mb-2 text-sm font-bold">Tu es…</legend>
         <div className="grid grid-cols-3 gap-2">
@@ -63,9 +66,28 @@ export function FormulaireInscription({ roleInitial }: { roleInitial?: string })
       <Champ label="E-mail">
         <input name="email" type="email" required autoComplete="email" className="champ" />
       </Champ>
-      <Champ label="Mot de passe (8 caractères minimum)">
-        <input name="mot_de_passe" type="password" required minLength={8} autoComplete="new-password" className="champ" />
+      <Champ label="Mot de passe (10 caractères minimum)">
+        <ChampMotDePasse name="mot_de_passe" minLength={10} maxLength={72} autoComplete="new-password" className="champ" />
       </Champ>
+      {role !== "parent" && (
+        <p className="text-sm text-gris">
+          Tu as moins de 18 ans ? Demande à un parent de lire les conditions avec toi : son accord est nécessaire.
+        </p>
+      )}
+      <label className="flex items-start gap-3 text-sm">
+        <input type="checkbox" name="accepte_cgu" required className="mt-0.5 size-5 shrink-0 accent-bic" />
+        <span>
+          J&apos;accepte les{" "}
+          <Link href="/cgu" target="_blank" className="font-bold text-bic underline">
+            conditions d&apos;utilisation
+          </Link>{" "}
+          et la{" "}
+          <Link href="/confidentialite" target="_blank" className="font-bold text-bic underline">
+            politique de confidentialité
+          </Link>
+          .
+        </span>
+      </label>
       <Message etat={etat} />
       <button disabled={enCours} className="bouton w-full">
         {enCours ? "Création…" : "Créer mon compte"}
@@ -74,16 +96,22 @@ export function FormulaireInscription({ roleInitial }: { roleInitial?: string })
   );
 }
 
-export function FormulaireConnexion() {
+export function FormulaireConnexion({ next }: { next?: string }) {
   const [etat, action, enCours] = useActionState(connecter, undefined);
   return (
     <form action={action} className="space-y-4">
+      <input type="hidden" name="next" value={next ?? ""} />
       <Champ label="E-mail">
         <input name="email" type="email" required autoComplete="email" className="champ" />
       </Champ>
       <Champ label="Mot de passe">
-        <input name="mot_de_passe" type="password" required autoComplete="current-password" className="champ" />
+        <ChampMotDePasse name="mot_de_passe" autoComplete="current-password" className="champ" />
       </Champ>
+      <p className="text-right text-sm">
+        <Link href="/mot-de-passe-oublie" className="font-bold text-bic underline">
+          Mot de passe oublié ?
+        </Link>
+      </p>
       <Message etat={etat} />
       <button disabled={enCours} className="bouton w-full">
         {enCours ? "Connexion…" : "Se connecter"}
@@ -159,6 +187,47 @@ export function FormulaireCode() {
         </button>
       </div>
       <Message etat={etat} />
+    </form>
+  );
+}
+
+export function FormulaireOubli() {
+  const [etat, action, enCours] = useActionState(demanderReinitialisation, undefined);
+  if (etat?.ok)
+    return (
+      <div role="status" className="rounded-xl border-2 border-bic bg-bic/5 p-5">
+        <p className="font-bold">Regarde ta boîte mail</p>
+        <p className="mt-1 text-sm">{etat.ok}</p>
+        <p className="mt-3 text-sm text-gris">Ouvre le lien dans ce même navigateur. Il est valable une heure.</p>
+      </div>
+    );
+  return (
+    <form action={action} className="space-y-4">
+      <Champ label="Adresse e-mail du compte">
+        <input name="email" type="email" required autoComplete="email" className="champ" />
+      </Champ>
+      <Message etat={etat} />
+      <button disabled={enCours} className="bouton w-full">
+        {enCours ? "Envoi…" : "Recevoir un lien"}
+      </button>
+    </form>
+  );
+}
+
+export function FormulaireNouveauMotDePasse() {
+  const [etat, action, enCours] = useActionState(nouveauMotDePasse, undefined);
+  return (
+    <form action={action} className="space-y-4">
+      <Champ label="Nouveau mot de passe (10 caractères minimum)">
+        <ChampMotDePasse name="mot_de_passe" minLength={10} maxLength={72} autoComplete="new-password" className="champ" />
+      </Champ>
+      <Champ label="Confirme-le">
+        <ChampMotDePasse name="confirmation" autoComplete="new-password" className="champ" />
+      </Champ>
+      <Message etat={etat} />
+      <button disabled={enCours} className="bouton w-full">
+        {enCours ? "Enregistrement…" : "Enregistrer le mot de passe"}
+      </button>
     </form>
   );
 }

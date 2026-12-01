@@ -1,64 +1,39 @@
 import type { Metadata, Viewport } from "next";
-import Link from "next/link";
+import Script from "next/script";
 import "@fontsource-variable/atkinson-hyperlegible-next";
 import "@fontsource/kalam/400.css";
 import "@fontsource/kalam/700.css";
 import "./globals.css";
-import { session } from "@/lib/session";
-import { deconnecter } from "@/lib/actions";
+import Entete from "@/components/Entete";
+import Installer from "@/components/Installer";
+import PiedDePage from "@/components/PiedDePage";
+import { SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: { default: "Kôrô, des répétiteurs en Côte d'Ivoire", template: "%s | Kôrô" },
+  metadataBase: new URL(SITE_URL),
+  title: { default: "Kôrô · Des répétiteurs vérifiés, à domicile ou en ligne, en Côte d’Ivoire", template: "%s · Kôrô" },
   description:
-    "Trouve un répétiteur vérifié, suis tes cours en ligne sans quitter la plateforme, et vois tes progrès matière par matière.",
+    "Trouve un répétiteur sérieux près de chez toi : études vérifiées, matières, communes, tarif. Il vient à la maison, ou vous faites cours en ligne sur Kôrô, avec un mode qui économise la data.",
+  applicationName: "Kôrô",
+  keywords: ["répétiteur", "cours à domicile", "Abidjan", "Côte d'Ivoire", "soutien scolaire", "BEPC", "BAC", "cours en ligne"],
+  alternates: { canonical: "/" },
+  openGraph: { type: "website", locale: "fr_CI", siteName: "Kôrô", url: SITE_URL },
+  twitter: { card: "summary_large_image" },
+  robots: { index: true, follow: true },
 };
 
-export const viewport: Viewport = { themeColor: "#fcfcf8" };
+export const viewport: Viewport = { themeColor: "#fcfcf8", width: "device-width", initialScale: 1 };
 
-export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const s = await session();
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="fr">
-      <body className="min-h-dvh flex flex-col">
-        <header className="border-b-2 border-ligne bg-papier">
-          <nav className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-3">
-            <Link href="/" className="text-2xl font-extrabold tracking-tight text-bic">
-              Kôrô
-            </Link>
-            {s ? (
-              <div className="flex items-center gap-4 text-sm">
-                <Link href="/repetiteurs" className="hidden font-bold text-bic underline-offset-4 hover:underline sm:inline">
-                  Répétiteurs
-                </Link>
-                <Link href="/tableau-de-bord" className="font-bold text-bic underline-offset-4 hover:underline">
-                  Mon espace
-                </Link>
-                <form action={deconnecter}>
-                  <button className="text-gris underline-offset-4 hover:underline">Se déconnecter</button>
-                </form>
-              </div>
-            ) : (
-              <div className="flex items-center gap-4 text-sm">
-                <Link href="/repetiteurs" className="hidden font-bold text-bic underline-offset-4 hover:underline sm:inline">
-                  Trouver un répétiteur
-                </Link>
-                <Link href="/connexion" className="font-bold text-bic underline-offset-4 hover:underline">
-                  Se connecter
-                </Link>
-                <Link href="/inscription" className="bouton !px-3 !py-1.5 text-sm">
-                  Créer un compte
-                </Link>
-              </div>
-            )}
-          </nav>
-        </header>
+      <body className="flex min-h-dvh flex-col overflow-x-clip">
+        <Entete />
         <main className="flex-1">{children}</main>
-        <footer className="border-t-2 border-ligne">
-          <div className="mx-auto flex max-w-6xl flex-wrap justify-between gap-2 px-5 py-6 text-sm text-gris">
-            <p>Kôrô, Abidjan</p>
-            <p>Pour les élèves, les parents et les répétiteurs de Côte d&apos;Ivoire.</p>
-          </div>
-        </footer>
+        <PiedDePage />
+        <Installer />
+        {/* Mesure d’audience Vercel : anonyme, sans cookies */}
+        <Script src="/_vercel/insights/script.js" strategy="afterInteractive" />
       </body>
     </html>
   );
