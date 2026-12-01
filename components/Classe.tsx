@@ -171,7 +171,7 @@ function EnTete({ titre, economie, changerEconomie }: { titre: string; economie:
         </p>
       </div>
       <label className="flex cursor-pointer items-center gap-2 rounded-full bg-nuit-2 px-3 py-1.5 text-sm">
-        <input type="checkbox" checked={economie} onChange={(e) => changerEconomie(e.target.checked)} className="size-4 accent-surligneur" />
+        <input type="checkbox" checked={economie} onChange={(e) => changerEconomie(e.target.checked)} className="size-4 accent-[#8fb0ff]" />
         Économie de data
       </label>
       <StartAudio label="Activer le son" className="bouton bouton-clair !py-1.5 text-sm" />
@@ -255,11 +255,11 @@ function Cote() {
               <span className="truncate">
                 {p.name}
                 {p.isLocal ? " (toi)" : ""}
-                {estProfDe(p) && <span className="ml-1 rounded bg-surligneur px-1 text-xs font-bold text-encre">prof</span>}
+                {estProfDe(p) && <span className="ml-1 rounded bg-bic px-1 text-xs font-bold text-white">prof</span>}
               </span>
               <span className="flex shrink-0 items-center gap-1 text-xs">
-                {p.attributes.main === "1" && <span className="rounded bg-surligneur px-1 font-bold text-encre">✋ main levée</span>}
-                {p.isSpeaking && <span className="text-surligneur">parle</span>}
+                {p.attributes.main === "1" && <span className="rounded bg-bic px-1 font-bold text-white">✋ main levée</span>}
+                {p.isSpeaking && <span className="text-[#8fb0ff]">parle</span>}
               </span>
             </li>
           ))}
@@ -270,7 +270,7 @@ function Cote() {
           {chatMessages.length === 0 && <p className="text-ligne">Pose ta question ici si tu ne peux pas parler.</p>}
           {chatMessages.map((m) => (
             <p key={m.id}>
-              <span className="font-bold text-surligneur">{m.from?.name ?? "?"} : </span>
+              <span className="font-bold text-[#8fb0ff]">{m.from?.name ?? "?"} : </span>
               {m.message}
             </p>
           ))}
@@ -339,7 +339,7 @@ function Commandes({ estProf, economie }: { estProf: boolean; economie: boolean 
         <button
           onClick={() => localParticipant.setAttributes({ main: mainLevee ? "" : "1" }).catch(() => {})}
           aria-pressed={mainLevee}
-          className={`rounded-full px-4 py-2.5 text-sm font-bold ${mainLevee ? "bg-surligneur text-encre" : "bg-nuit-2"}`}
+          className={`rounded-full px-4 py-2.5 text-sm font-bold ${mainLevee ? "bg-bic text-white" : "bg-nuit-2"}`}
         >
           {mainLevee ? "Baisser la main" : "✋ Lever la main"}
         </button>

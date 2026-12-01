@@ -1,30 +1,23 @@
 @import "tailwindcss";
 
 /*
-  Kôrô s'inspire du cahier d'écolier : papier blanc, lignes Seyès bleues,
-  marge rouge, encre bleue du stylo à bille, rouge du correcteur, surligneur.
-  La signature ivoirienne vient de la toile de Korhogo (figures peintes sénoufo).
+  Kôrô : sobre et urbain.
+  Bleu nuit et blanc pour la confiance, un bleu vif pour l'action,
+  et la latérite (la terre rouge des routes ivoiriennes) réservée au motif sénoufo en traits fins.
 */
 @theme {
-  --color-papier: #fcfcf8;
-  --color-ligne: #cddbf0;
-  --color-marge: #e0565b;
-  --color-bic: #1d3f9a;
-  --color-bic-fonce: #142c6e;
-  --color-nuit: #0f1a33;
-  --color-nuit-2: #1a2950;
-  --color-encre: #1e2230;
-  --color-gris: #5e6472;
+  --color-papier: #f6f6f3;
+  --color-ligne: #e3e5ea;
+  --color-nuit: #0e1b3d;
+  --color-nuit-2: #1b2a55;
+  --color-bic: #1f5eff;
+  --color-bic-fonce: #1647c7;
+  --color-encre: #111827;
+  --color-gris: #5b6271;
   --color-rouge: #c8282d;
-  --color-surligneur: #ffe45c;
-  /* Toile de Korhogo : coton écru, peinture brune. Le jaune donne la vie. */
-  --color-ecru: #efe4cb;
-  --color-brun: #3b2516;
-  --color-jaune: #ffc83d;
-  --color-jaune-fonce: #f0b419;
+  --color-laterite: #b4532a;
 
   --font-texte: "Atkinson Hyperlegible Next Variable", system-ui, sans-serif;
-  --font-main: "Kalam", "Comic Sans MS", cursive;
 }
 
 html {
@@ -35,42 +28,25 @@ html {
 
 h1, h2, h3 {
   font-weight: 800;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.02em;
   text-wrap: balance;
 }
 
-/* Page de cahier : grands carreaux Seyès (une ligne forte toutes les 32 px, trois fines entre). */
-.cahier {
-  background-color: var(--color-papier);
-  background-image:
-    linear-gradient(to right, transparent calc(var(--marge, 3.5rem) - 1px), var(--color-marge) calc(var(--marge, 3.5rem) - 1px), var(--color-marge) calc(var(--marge, 3.5rem) + 1px), transparent calc(var(--marge, 3.5rem) + 1px)),
-    linear-gradient(to bottom, var(--color-ligne) 1px, transparent 1px),
-    linear-gradient(to bottom, color-mix(in srgb, var(--color-ligne) 45%, transparent) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 32px, 100% 8px;
-}
-@media (min-width: 768px) {
-  .cahier { --marge: 6rem; }
-}
-
-.main {
-  font-family: var(--font-main);
-}
-
 :focus-visible {
-  outline: 3px solid var(--color-surligneur);
+  outline: 3px solid var(--color-bic);
   outline-offset: 2px;
 }
 
 .champ {
   width: 100%;
-  border: 2px solid var(--color-ligne);
-  border-radius: 0.4rem;
+  border: 1.5px solid var(--color-ligne);
+  border-radius: 0.5rem;
   background: white;
   padding: 0.65rem 0.8rem;
   font-size: 1rem;
 }
 .champ:focus {
-  border-color: var(--color-bic);
+  border-color: var(--color-nuit);
   outline: none;
 }
 
@@ -79,54 +55,30 @@ h1, h2, h3 {
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  border-radius: 0.4rem;
-  background: var(--color-jaune);
-  color: var(--color-brun);
-  border: 2px solid var(--color-brun);
-  box-shadow: 3px 3px 0 var(--color-brun);
-  padding: 0.65rem 1.1rem;
-  font-weight: 800;
+  border-radius: 0.5rem;
+  background: var(--color-nuit);
+  color: white;
+  padding: 0.7rem 1.15rem;
+  font-weight: 700;
 }
-.bouton:hover { background: var(--color-jaune-fonce); }
-.bouton:active { box-shadow: 1px 1px 0 var(--color-brun); transform: translate(2px, 2px); }
+.bouton:hover { background: var(--color-nuit-2); }
 .bouton:disabled { opacity: 0.6; }
-
-/* Trait de surligneur derrière un texte, légèrement de travers comme à la main. */
-.surligne {
-  background: linear-gradient(100deg, transparent 2%, var(--color-surligneur) 4%, var(--color-surligneur) 96%, transparent 98%);
-  background-size: 100% 62%;
-  background-position: 0 85%;
-  background-repeat: no-repeat;
-  padding: 0 0.15em;
-}
-
-/* La correction rouge se pose une fois, au chargement. */
-@keyframes trait {
-  from { stroke-dashoffset: var(--long, 400); }
-  to { stroke-dashoffset: 0; }
-}
-@keyframes apparait {
-  from { opacity: 0; transform: translateY(2px); }
-  to { opacity: 1; transform: none; }
-}
-.correction-trait {
-  stroke-dasharray: var(--long, 400);
-  animation: trait 0.7s ease-out both;
-  animation-delay: var(--delai, 0s);
-}
-.correction-note {
-  animation: apparait 0.4s ease-out both;
-  animation-delay: var(--delai, 0s);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *, .correction-trait, .correction-note { animation: none !important; transition: none !important; }
-}
 
 .bouton-clair {
   background: white;
-  color: var(--color-bic);
-  border: 2px solid var(--color-bic);
-  box-shadow: none;
+  color: var(--color-nuit);
+  border: 1.5px solid var(--color-ligne);
 }
-.bouton-clair:hover { background: #eef2fb; }
+.bouton-clair:hover { background: #eef0f4; }
+
+.lien {
+  font-weight: 700;
+  color: var(--color-bic);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}

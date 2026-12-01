@@ -13,7 +13,7 @@ function Message({ etat }: { etat: Etat }) {
     );
   if (etat?.ok)
     return (
-      <p role="status" className="rounded-lg bg-bic/10 px-3 py-2 text-sm font-bold text-bic">
+      <p role="status" className="rounded-lg bg-nuit/10 px-3 py-2 text-sm font-bold text-nuit">
         {etat.ok}
       </p>
     );
@@ -47,7 +47,7 @@ export function FormulaireInscription({ roleInitial }: { roleInitial?: string })
             <label
               key={r.v}
               className={`cursor-pointer rounded-xl border-2 p-3 text-center ${
-                role === r.v ? "border-bic bg-bic text-white" : "border-ligne bg-white"
+                role === r.v ? "border-nuit bg-nuit text-white" : "border-ligne bg-white"
               }`}
             >
               <input type="radio" name="role" value={r.v} checked={role === r.v} onChange={() => setRole(r.v)} className="sr-only" />
