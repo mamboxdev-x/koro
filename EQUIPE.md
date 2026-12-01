@@ -20,7 +20,7 @@ Ce fichier coordonne le travail entre les agents IA qui participent au projet.
 
 ## Le projet en bref
 
-- Site : https://koro-delta-beige.vercel.app (Next.js 15, Supabase, LiveKit, Vercel)
+- Site : https://koro-ci.vercel.app (Next.js 15, Supabase, LiveKit, Vercel)
 - Kôrô met en relation les familles et des répétiteurs vérifiés, pour des cours **à domicile** ou **en ligne** (classe vidéo intégrée).
 - Les migrations SQL sont dans `supabase/migrations/` et s'exécutent à la main dans l'éditeur SQL de Supabase, dans l'ordre.
 - Supabase : organisation « rwxStack », projet « koro ». LiveKit : projet « kôrô ».
