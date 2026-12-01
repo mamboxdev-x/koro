@@ -69,10 +69,10 @@ export function Classe({ seanceId, titre, retour }: { seanceId: string; titre: s
       <Panneau>
         <p className="text-2xl font-bold">Tu as quitté la classe.</p>
         <div className="mt-4 flex flex-wrap justify-center gap-3">
-          <button onClick={() => location.reload()} className="bouton bouton-soleil">
+          <button onClick={() => location.reload()} className="bouton bouton-clair">
             Revenir en classe
           </button>
-          <a href={retour} className="bouton border-2 border-craie/40 !bg-transparent">
+          <a href={retour} className="bouton border-2 border-papier/40 !bg-transparent">
             Retour à la séance
           </a>
         </div>
@@ -82,7 +82,7 @@ export function Classe({ seanceId, titre, retour }: { seanceId: string; titre: s
     return (
       <Panneau>
         <p className="text-xl font-bold">{erreur}</p>
-        <a href={retour} className="bouton bouton-soleil mt-4">
+        <a href={retour} className="bouton bouton-clair mt-4">
           Retour à la séance
         </a>
       </Panneau>
@@ -105,7 +105,7 @@ export function Classe({ seanceId, titre, retour }: { seanceId: string; titre: s
       connectOptions={{ autoSubscribe: false }}
       onDisconnected={() => setQuitte(true)}
       onError={() => setErreur("La connexion à la classe a échoué. Réessaie dans un instant.")}
-      className="flex h-dvh flex-col bg-ardoise text-craie"
+      className="flex h-dvh flex-col bg-nuit text-white"
     >
       <Abonnements economie={economie} />
       <RoomAudioRenderer />
@@ -120,7 +120,7 @@ export function Classe({ seanceId, titre, retour }: { seanceId: string; titre: s
 }
 
 function Panneau({ children }: { children: React.ReactNode }) {
-  return <div className="grid h-dvh place-items-center bg-ardoise p-6 text-center text-craie"><div>{children}</div></div>;
+  return <div className="grid h-dvh place-items-center bg-nuit p-6 text-center text-white"><div>{children}</div></div>;
 }
 
 /**
@@ -159,10 +159,10 @@ function Abonnements({ economie }: { economie: boolean }) {
 function EnTete({ titre, economie, changerEconomie }: { titre: string; economie: boolean; changerEconomie: (v: boolean) => void }) {
   const etat = useConnectionState();
   return (
-    <header className="flex flex-wrap items-center justify-between gap-3 border-b border-craie/10 px-4 py-2">
+    <header className="flex flex-wrap items-center justify-between gap-3 border-b border-papier/10 px-4 py-2">
       <div className="min-w-0">
-        <p className="truncate font-titre text-lg font-bold">{titre}</p>
-        <p className="text-xs text-brume">
+        <p className="truncate text-lg font-bold">{titre}</p>
+        <p className="text-xs text-ligne">
           {etat === ConnectionState.Connected
             ? "En classe"
             : etat === ConnectionState.Reconnecting
@@ -170,11 +170,11 @@ function EnTete({ titre, economie, changerEconomie }: { titre: string; economie:
               : "Connexion…"}
         </p>
       </div>
-      <label className="flex cursor-pointer items-center gap-2 rounded-full bg-ardoise-2 px-3 py-1.5 text-sm">
-        <input type="checkbox" checked={economie} onChange={(e) => changerEconomie(e.target.checked)} className="size-4 accent-soleil" />
+      <label className="flex cursor-pointer items-center gap-2 rounded-full bg-nuit-2 px-3 py-1.5 text-sm">
+        <input type="checkbox" checked={economie} onChange={(e) => changerEconomie(e.target.checked)} className="size-4 accent-surligneur" />
         Économie de data
       </label>
-      <StartAudio label="Activer le son" className="bouton bouton-soleil !py-1.5 text-sm" />
+      <StartAudio label="Activer le son" className="bouton bouton-clair !py-1.5 text-sm" />
     </header>
   );
 }
@@ -198,8 +198,8 @@ function Scene({ economie }: { economie: boolean }) {
           <VideoTrack trackRef={principal as Parameters<typeof VideoTrack>[0]["trackRef"]} className="h-full w-full object-contain" />
         ) : (
           <div className="p-6 text-center">
-            <p className="font-titre text-3xl font-bold">{prof ? prof.name : "En attente du répétiteur"}</p>
-            <p className="mt-2 text-brume">
+            <p className="text-3xl font-bold">{prof ? prof.name : "En attente du répétiteur"}</p>
+            <p className="mt-2 text-ligne">
               {prof
                 ? economie
                   ? "Mode économie : tu entends le cours. L'écran partagé s'affichera ici."
@@ -211,7 +211,7 @@ function Scene({ economie }: { economie: boolean }) {
         {principal && (
           <span className="absolute bottom-2 left-2 rounded bg-encre/80 px-2 py-0.5 text-sm">
             {principal.participant.name}
-            {principal.source === Track.Source.ScreenShare ? " · écran" : ""}
+            {principal.source === Track.Source.ScreenShare ? " (écran partagé)" : ""}
           </span>
         )}
       </div>
@@ -246,20 +246,20 @@ function Cote() {
   );
 
   return (
-    <aside className="flex max-h-[45dvh] w-full flex-col border-craie/10 md:max-h-none md:w-80 md:border-l">
-      <div className="border-b border-craie/10 p-3">
-        <p className="mb-2 text-sm font-bold text-brume">Présents ({participants.length})</p>
+    <aside className="flex max-h-[45dvh] w-full flex-col border-papier/10 md:max-h-none md:w-80 md:border-l">
+      <div className="border-b border-papier/10 p-3">
+        <p className="mb-2 text-sm font-bold text-ligne">Présents ({participants.length})</p>
         <ul className="max-h-36 space-y-1 overflow-y-auto text-sm">
           {tries.map((p) => (
             <li key={p.identity} className="flex items-center justify-between gap-2">
               <span className="truncate">
                 {p.name}
                 {p.isLocal ? " (toi)" : ""}
-                {estProfDe(p) && <span className="ml-1 rounded bg-soleil px-1 text-xs font-bold text-encre">prof</span>}
+                {estProfDe(p) && <span className="ml-1 rounded bg-surligneur px-1 text-xs font-bold text-encre">prof</span>}
               </span>
               <span className="flex shrink-0 items-center gap-1 text-xs">
-                {p.attributes.main === "1" && <span className="rounded bg-soleil px-1 font-bold text-encre">✋ main levée</span>}
-                {p.isSpeaking && <span className="text-soleil">parle</span>}
+                {p.attributes.main === "1" && <span className="rounded bg-surligneur px-1 font-bold text-encre">✋ main levée</span>}
+                {p.isSpeaking && <span className="text-surligneur">parle</span>}
               </span>
             </li>
           ))}
@@ -267,17 +267,17 @@ function Cote() {
       </div>
       <div className="flex min-h-0 flex-1 flex-col">
         <div className="flex-1 space-y-2 overflow-y-auto p-3 text-sm" aria-live="polite">
-          {chatMessages.length === 0 && <p className="text-brume">Pose ta question ici si tu ne peux pas parler.</p>}
+          {chatMessages.length === 0 && <p className="text-ligne">Pose ta question ici si tu ne peux pas parler.</p>}
           {chatMessages.map((m) => (
             <p key={m.id}>
-              <span className="font-bold text-soleil">{m.from?.name ?? "?"} : </span>
+              <span className="font-bold text-surligneur">{m.from?.name ?? "?"} : </span>
               {m.message}
             </p>
           ))}
           <div ref={fin} />
         </div>
         <form
-          className="flex gap-2 border-t border-craie/10 p-2"
+          className="flex gap-2 border-t border-papier/10 p-2"
           onSubmit={async (e) => {
             e.preventDefault();
             const t = texte.trim();
@@ -292,9 +292,9 @@ function Cote() {
             maxLength={500}
             placeholder="Écrire à la classe…"
             aria-label="Message à la classe"
-            className="min-w-0 flex-1 rounded-lg bg-ardoise-2 px-3 py-2 text-craie placeholder:text-brume/70"
+            className="min-w-0 flex-1 rounded-lg bg-nuit-2 px-3 py-2 text-white placeholder:text-ligne/70"
           />
-          <button disabled={isSending} className="bouton bouton-soleil !px-3 !py-2 text-sm">
+          <button disabled={isSending} className="bouton bouton-clair !px-3 !py-2 text-sm">
             Envoyer
           </button>
         </form>
@@ -310,7 +310,7 @@ function BoutonPiste({ source, libelleOn, libelleOff }: { source: Track.Source.M
       onClick={() => toggle()}
       disabled={pending}
       aria-pressed={enabled}
-      className={`rounded-full px-4 py-2.5 text-sm font-bold ${enabled ? "bg-craie text-encre" : "bg-ardoise-2 text-craie"}`}
+      className={`rounded-full px-4 py-2.5 text-sm font-bold ${enabled ? "bg-papier text-encre" : "bg-nuit-2 text-white"}`}
     >
       {enabled ? libelleOn : libelleOff}
     </button>
@@ -331,7 +331,7 @@ function Commandes({ estProf, economie }: { estProf: boolean; economie: boolean 
   }, [room]);
 
   return (
-    <footer className="flex flex-wrap items-center justify-center gap-2 border-t border-craie/10 p-3">
+    <footer className="flex flex-wrap items-center justify-center gap-2 border-t border-papier/10 p-3">
       <BoutonPiste source={Track.Source.Microphone} libelleOn="Micro allumé" libelleOff="Micro coupé" />
       {(estProf || !economie) && <BoutonPiste source={Track.Source.Camera} libelleOn="Caméra allumée" libelleOff="Caméra éteinte" />}
       {estProf && <BoutonPiste source={Track.Source.ScreenShare} libelleOn="Arrêter le partage" libelleOff="Partager mon écran" />}
@@ -339,12 +339,12 @@ function Commandes({ estProf, economie }: { estProf: boolean; economie: boolean 
         <button
           onClick={() => localParticipant.setAttributes({ main: mainLevee ? "" : "1" }).catch(() => {})}
           aria-pressed={mainLevee}
-          className={`rounded-full px-4 py-2.5 text-sm font-bold ${mainLevee ? "bg-soleil text-encre" : "bg-ardoise-2"}`}
+          className={`rounded-full px-4 py-2.5 text-sm font-bold ${mainLevee ? "bg-surligneur text-encre" : "bg-nuit-2"}`}
         >
           {mainLevee ? "Baisser la main" : "✋ Lever la main"}
         </button>
       )}
-      <button onClick={() => room.disconnect()} className="rounded-full bg-alerte px-4 py-2.5 text-sm font-bold text-white">
+      <button onClick={() => room.disconnect()} className="rounded-full bg-rouge px-4 py-2.5 text-sm font-bold text-white">
         Quitter
       </button>
     </footer>

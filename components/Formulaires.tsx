@@ -7,13 +7,13 @@ import { MATIERES, NIVEAUX } from "@/lib/seances";
 function Message({ etat }: { etat: Etat }) {
   if (etat?.erreur)
     return (
-      <p role="alert" className="rounded-lg bg-alerte/10 px-3 py-2 text-sm font-bold text-alerte">
+      <p role="alert" className="rounded-lg bg-rouge/10 px-3 py-2 text-sm font-bold text-rouge">
         {etat.erreur}
       </p>
     );
   if (etat?.ok)
     return (
-      <p role="status" className="rounded-lg bg-ardoise/10 px-3 py-2 text-sm font-bold text-ardoise">
+      <p role="status" className="rounded-lg bg-bic/10 px-3 py-2 text-sm font-bold text-bic">
         {etat.ok}
       </p>
     );
@@ -47,12 +47,12 @@ export function FormulaireInscription({ roleInitial }: { roleInitial?: string })
             <label
               key={r.v}
               className={`cursor-pointer rounded-xl border-2 p-3 text-center ${
-                role === r.v ? "border-ardoise bg-ardoise text-craie" : "border-brume bg-white"
+                role === r.v ? "border-bic bg-bic text-white" : "border-ligne bg-white"
               }`}
             >
               <input type="radio" name="role" value={r.v} checked={role === r.v} onChange={() => setRole(r.v)} className="sr-only" />
               <span className="block font-bold">{r.titre}</span>
-              <span className={`block text-xs ${role === r.v ? "text-brume" : "text-gris"}`}>{r.detail}</span>
+              <span className={`block text-xs ${role === r.v ? "text-ligne" : "text-gris"}`}>{r.detail}</span>
             </label>
           ))}
         </div>
@@ -152,7 +152,7 @@ export function FormulaireCode() {
           autoCapitalize="characters"
           placeholder="K7QPXM"
           aria-label="Code de la séance"
-          className="champ font-titre text-xl font-bold uppercase tracking-[0.2em]"
+          className="champ text-xl font-bold uppercase tracking-[0.2em]"
         />
         <button disabled={enCours} className="bouton shrink-0">
           {enCours ? "…" : "Rejoindre"}

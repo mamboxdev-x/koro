@@ -1,45 +1,45 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
-import "@fontsource-variable/bricolage-grotesque";
-import "@fontsource/atkinson-hyperlegible/400.css";
-import "@fontsource/atkinson-hyperlegible/700.css";
+import "@fontsource-variable/atkinson-hyperlegible-next";
+import "@fontsource/kalam/400.css";
+import "@fontsource/kalam/700.css";
 import "./globals.css";
 import { session } from "@/lib/session";
 import { deconnecter } from "@/lib/actions";
 
 export const metadata: Metadata = {
-  title: { default: "Kôrô — le répétiteur qu'il te faut", template: "%s · Kôrô" },
+  title: { default: "Kôrô, des répétiteurs en Côte d'Ivoire", template: "%s | Kôrô" },
   description:
     "Trouve un répétiteur vérifié, suis tes cours en ligne sans quitter la plateforme, et vois tes progrès matière par matière.",
 };
 
-export const viewport: Viewport = { themeColor: "#14302a" };
+export const viewport: Viewport = { themeColor: "#fcfcf8" };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const s = await session();
   return (
     <html lang="fr">
       <body className="min-h-dvh flex flex-col">
-        <header className="bg-ardoise text-craie">
-          <nav className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-3">
-            <Link href="/" className="font-titre text-2xl font-extrabold tracking-tight">
-              Kôrô<span className="text-soleil">.</span>
+        <header className="border-b-2 border-ligne bg-papier">
+          <nav className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-3">
+            <Link href="/" className="text-2xl font-extrabold tracking-tight text-bic">
+              Kôrô
             </Link>
             {s ? (
-              <div className="flex items-center gap-3 text-sm">
-                <Link href="/tableau-de-bord" className="underline-offset-4 hover:underline">
+              <div className="flex items-center gap-4 text-sm">
+                <Link href="/tableau-de-bord" className="font-bold text-bic underline-offset-4 hover:underline">
                   Mon espace
                 </Link>
                 <form action={deconnecter}>
-                  <button className="rounded-md border border-craie/30 px-3 py-1.5 hover:bg-ardoise-2">Se déconnecter</button>
+                  <button className="text-gris underline-offset-4 hover:underline">Se déconnecter</button>
                 </form>
               </div>
             ) : (
-              <div className="flex items-center gap-2 text-sm">
-                <Link href="/connexion" className="px-3 py-1.5 hover:underline underline-offset-4">
+              <div className="flex items-center gap-4 text-sm">
+                <Link href="/connexion" className="font-bold text-bic underline-offset-4 hover:underline">
                   Se connecter
                 </Link>
-                <Link href="/inscription" className="bouton bouton-soleil !py-1.5 text-sm">
+                <Link href="/inscription" className="bouton !px-3 !py-1.5 text-sm">
                   Créer un compte
                 </Link>
               </div>
@@ -47,8 +47,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           </nav>
         </header>
         <main className="flex-1">{children}</main>
-        <footer className="border-t border-brume py-6 text-center text-sm text-gris">
-          Kôrô — fait à Abidjan.
+        <footer className="border-t-2 border-ligne">
+          <div className="mx-auto flex max-w-6xl flex-wrap justify-between gap-2 px-5 py-6 text-sm text-gris">
+            <p>Kôrô, Abidjan</p>
+            <p>Pour les élèves, les parents et les répétiteurs de Côte d&apos;Ivoire.</p>
+          </div>
         </footer>
       </body>
     </html>

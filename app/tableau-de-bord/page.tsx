@@ -1,6 +1,6 @@
 import { CarteSeance } from "@/components/CarteSeance";
 import { FormulaireCode, FormulaireSeance } from "@/components/Formulaires";
-import { LIBELLES_ROLE, sessionObligatoire } from "@/lib/session";
+import { sessionObligatoire } from "@/lib/session";
 import type { Seance } from "@/lib/seances";
 
 export const metadata = { title: "Mon espace" };
@@ -23,9 +23,15 @@ export default async function TableauDeBord() {
   }
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-10">
-      <p className="text-sm font-bold text-gris">{LIBELLES_ROLE[profil.role]}</p>
+    <div className="mx-auto max-w-6xl px-5 py-10">
       <h1 className="text-4xl font-extrabold">Salut, {profil.nom.split(" ")[0]}.</h1>
+      <p className="mt-2 text-lg text-gris">
+        {profil.role === "repetiteur"
+          ? "Tes séances à venir et celles d'aujourd'hui."
+          : profil.role === "eleve"
+            ? "Tes cours à venir. Garde le code que ton répétiteur t'envoie."
+            : "Votre espace parent."}
+      </p>
 
       <div className="mt-8 grid gap-10 md:grid-cols-[1fr_1.1fr]">
         <section>
@@ -57,7 +63,7 @@ export default async function TableauDeBord() {
           <section>
             <h2 className="text-2xl font-bold">Mes prochaines séances</h2>
             {seances.length === 0 ? (
-              <p className="mt-3 rounded-xl border-2 border-dashed border-brume p-6 text-gris">
+              <p className="mt-3 rounded-xl border-2 border-dashed border-ligne p-6 text-gris">
                 {profil.role === "repetiteur"
                   ? "Aucune séance programmée. Crée la première à gauche."
                   : "Aucune séance pour l'instant. Demande le code à ton répétiteur."}

@@ -1,46 +1,70 @@
 @import "tailwindcss";
 
+/*
+  Kôrô s'inspire du cahier d'écolier : papier blanc, lignes Seyès bleues,
+  marge rouge, encre bleue du stylo à bille, rouge du correcteur, surligneur.
+*/
 @theme {
-  --color-ardoise: #14302a;
-  --color-ardoise-2: #1d4339;
-  --color-craie: #f6f5ef;
-  --color-brume: #dce5df;
-  --color-soleil: #f2b632;
-  --color-encre: #10201b;
-  --color-gris: #5b6b65;
-  --color-alerte: #b3261e;
+  --color-papier: #fcfcf8;
+  --color-ligne: #cddbf0;
+  --color-marge: #e0565b;
+  --color-bic: #1d3f9a;
+  --color-bic-fonce: #142c6e;
+  --color-nuit: #0f1a33;
+  --color-nuit-2: #1a2950;
+  --color-encre: #1e2230;
+  --color-gris: #5e6472;
+  --color-rouge: #c8282d;
+  --color-surligneur: #ffe45c;
 
-  --font-titre: "Bricolage Grotesque Variable", system-ui, sans-serif;
-  --font-texte: "Atkinson Hyperlegible", system-ui, sans-serif;
+  --font-texte: "Atkinson Hyperlegible Next Variable", system-ui, sans-serif;
+  --font-main: "Kalam", "Comic Sans MS", cursive;
 }
 
 html {
   font-family: var(--font-texte);
   color: var(--color-encre);
-  background: var(--color-craie);
+  background: var(--color-papier);
 }
 
 h1, h2, h3 {
-  font-family: var(--font-titre);
-  letter-spacing: -0.01em;
+  font-weight: 800;
+  letter-spacing: -0.015em;
   text-wrap: balance;
 }
 
+/* Page de cahier : grands carreaux Seyès (une ligne forte toutes les 32 px, trois fines entre). */
+.cahier {
+  background-color: var(--color-papier);
+  background-image:
+    linear-gradient(to right, transparent calc(var(--marge, 3.5rem) - 1px), var(--color-marge) calc(var(--marge, 3.5rem) - 1px), var(--color-marge) calc(var(--marge, 3.5rem) + 1px), transparent calc(var(--marge, 3.5rem) + 1px)),
+    linear-gradient(to bottom, var(--color-ligne) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--color-ligne) 45%, transparent) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 32px, 100% 8px;
+}
+@media (min-width: 768px) {
+  .cahier { --marge: 6rem; }
+}
+
+.main {
+  font-family: var(--font-main);
+}
+
 :focus-visible {
-  outline: 3px solid var(--color-soleil);
+  outline: 3px solid var(--color-surligneur);
   outline-offset: 2px;
 }
 
 .champ {
   width: 100%;
-  border: 2px solid var(--color-brume);
-  border-radius: 0.6rem;
+  border: 2px solid var(--color-ligne);
+  border-radius: 0.4rem;
   background: white;
   padding: 0.65rem 0.8rem;
   font-size: 1rem;
 }
 .champ:focus {
-  border-color: var(--color-ardoise);
+  border-color: var(--color-bic);
   outline: none;
 }
 
@@ -49,21 +73,50 @@ h1, h2, h3 {
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  border-radius: 0.6rem;
-  background: var(--color-ardoise);
-  color: var(--color-craie);
+  border-radius: 0.4rem;
+  background: var(--color-bic);
+  color: white;
   padding: 0.7rem 1.1rem;
   font-weight: 700;
 }
-.bouton:hover { background: var(--color-ardoise-2); }
+.bouton:hover { background: var(--color-bic-fonce); }
 .bouton:disabled { opacity: 0.6; }
 
-.bouton-soleil {
-  background: var(--color-soleil);
-  color: var(--color-encre);
+/* Trait de surligneur derrière un texte, légèrement de travers comme à la main. */
+.surligne {
+  background: linear-gradient(100deg, transparent 2%, var(--color-surligneur) 4%, var(--color-surligneur) 96%, transparent 98%);
+  background-size: 100% 62%;
+  background-position: 0 85%;
+  background-repeat: no-repeat;
+  padding: 0 0.15em;
 }
-.bouton-soleil:hover { background: #e7a91f; }
+
+/* La correction rouge se pose une fois, au chargement. */
+@keyframes trait {
+  from { stroke-dashoffset: var(--long, 400); }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes apparait {
+  from { opacity: 0; transform: translateY(2px); }
+  to { opacity: 1; transform: none; }
+}
+.correction-trait {
+  stroke-dasharray: var(--long, 400);
+  animation: trait 0.7s ease-out both;
+  animation-delay: var(--delai, 0s);
+}
+.correction-note {
+  animation: apparait 0.4s ease-out both;
+  animation-delay: var(--delai, 0s);
+}
 
 @media (prefers-reduced-motion: reduce) {
-  * { animation: none !important; transition: none !important; }
+  *, .correction-trait, .correction-note { animation: none !important; transition: none !important; }
 }
+
+.bouton-clair {
+  background: white;
+  color: var(--color-bic);
+  border: 2px solid var(--color-bic);
+}
+.bouton-clair:hover { background: #eef2fb; }

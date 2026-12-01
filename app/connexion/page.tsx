@@ -15,7 +15,7 @@ export default async function Connexion() {
       </div>
       <p className="mt-6 text-sm text-gris">
         Pas encore de compte ?{" "}
-        <Link href="/inscription" className="font-bold text-ardoise underline">
+        <Link href="/inscription" className="font-bold text-bic underline">
           Crée-le en une minute
         </Link>
       </p>

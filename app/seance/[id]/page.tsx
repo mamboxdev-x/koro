@@ -35,23 +35,23 @@ export default async function PageSeance({ params }: { params: Promise<{ id: str
         ← Mon espace
       </Link>
       <p className="mt-4 text-sm font-bold text-gris first-letter:uppercase">
-        {dateSeance(s.debut)} · {s.duree_min} min
+        {dateSeance(s.debut)}, {s.duree_min} min
       </p>
       <h1 className="text-4xl font-extrabold">{s.titre}</h1>
       <p className="mt-1 text-lg text-gris">
         {s.matiere}
-        {s.niveau ? ` · ${s.niveau}` : ""}
-        {prof && !estProf ? ` · avec ${prof.nom}` : ""}
+        {s.niveau ? `, ${s.niveau}` : ""}
+        {prof && !estProf ? `, avec ${prof.nom}` : ""}
       </p>
 
       {s.statut === "annulee" ? (
-        <p className="mt-8 rounded-xl bg-alerte/10 p-5 font-bold text-alerte">Cette séance a été annulée.</p>
+        <p className="mt-8 rounded-xl bg-rouge/10 p-5 font-bold text-rouge">Cette séance a été annulée.</p>
       ) : (
-        <div className="mt-8 rounded-2xl bg-ardoise p-6 text-craie">
+        <div className="mt-8 rounded-2xl bg-bic p-6 text-white">
           {f.etat === "ouverte" && (
             <>
               <p className="text-lg">La classe est ouverte.</p>
-              <Link href={`/seance/${s.id}/classe`} className="bouton bouton-soleil mt-4 text-lg">
+              <Link href={`/seance/${s.id}/classe`} className="bouton bouton-clair mt-4 text-lg">
                 Entrer en classe
               </Link>
             </>
@@ -70,7 +70,7 @@ export default async function PageSeance({ params }: { params: Promise<{ id: str
         <section className="mt-10 grid gap-8 sm:grid-cols-2">
           <div>
             <h2 className="text-xl font-bold">Code à donner aux élèves</h2>
-            <p className="mt-2 font-titre text-5xl font-extrabold tracking-[0.2em]">{s.code}</p>
+            <p className="mt-2 text-5xl font-extrabold tracking-[0.2em]">{s.code}</p>
             <p className="mt-2 text-sm text-gris">Ils l&apos;entrent dans « Rejoindre une séance » depuis leur espace.</p>
           </div>
           <div>
@@ -87,7 +87,7 @@ export default async function PageSeance({ params }: { params: Promise<{ id: str
           </div>
           {s.statut === "prevue" && f.etat !== "terminee" && (
             <form action={annulerSeance.bind(null, s.id)}>
-              <button className="text-sm font-bold text-alerte underline">Annuler la séance</button>
+              <button className="text-sm font-bold text-rouge underline">Annuler la séance</button>
             </form>
           )}
         </section>
