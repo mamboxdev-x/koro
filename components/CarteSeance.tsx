@@ -20,7 +20,7 @@ export function CarteSeance({ s }: { s: Seance }) {
       {annulee ? (
         <p className="mt-2 text-sm font-bold text-rouge">Annulée</p>
       ) : f.etat === "ouverte" ? (
-        <p className="mt-2 inline-block rounded bg-bic text-white px-2 py-0.5 text-sm font-bold">La classe est ouverte</p>
+        <p className="mt-2 inline-block rounded bg-surligneur px-2 py-0.5 text-sm font-bold">La classe est ouverte</p>
       ) : null}
     </Link>
   );

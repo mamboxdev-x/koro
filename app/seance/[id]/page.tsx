@@ -47,7 +47,7 @@ export default async function PageSeance({ params }: { params: Promise<{ id: str
       {s.statut === "annulee" ? (
         <p className="mt-8 rounded-xl bg-rouge/10 p-5 font-bold text-rouge">Cette séance a été annulée.</p>
       ) : (
-        <div className="mt-8 rounded-2xl bg-nuit p-6 text-white">
+        <div className="mt-8 rounded-2xl bg-bic p-6 text-white">
           {f.etat === "ouverte" && (
             <>
               <p className="text-lg">La classe est ouverte.</p>

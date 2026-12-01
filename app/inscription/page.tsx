@@ -16,7 +16,7 @@ export default async function Inscription({ searchParams }: { searchParams: Prom
       </div>
       <p className="mt-6 text-sm text-gris">
         Déjà inscrit ?{" "}
-        <Link href="/connexion" className="lien">
+        <Link href="/connexion" className="font-bold text-bic underline">
           Connecte-toi
         </Link>
       </p>
