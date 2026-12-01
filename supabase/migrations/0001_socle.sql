@@ -166,3 +166,10 @@ end $$;
 
 revoke all on function public.rejoindre_seance(text) from public, anon;
 grant execute on function public.rejoindre_seance(text) to authenticated;
+
+-- Accès de l'API (le projet n'expose pas automatiquement les nouvelles tables) ---
+grant usage on schema public to anon, authenticated;
+grant select, update on public.profils to authenticated;
+grant select, insert, update on public.seances to authenticated;
+grant select, delete on public.inscriptions_seance to authenticated;
+grant execute on function public.mon_role(), public.est_inscrit(uuid), public.est_repetiteur_de(uuid), public.partage_une_seance(uuid) to anon, authenticated;

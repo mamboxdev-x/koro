@@ -173,3 +173,11 @@ begin
 end $$;
 revoke all on function public.verifier_repetiteur(uuid, boolean) from public, anon;
 grant execute on function public.verifier_repetiteur(uuid, boolean) to authenticated;
+
+-- Accès de l'API --------------------------------------------------------------
+grant select on public.profils to anon;
+grant select on public.profils_repetiteurs to anon;
+grant select, insert, update on public.profils_repetiteurs to authenticated;
+grant select, insert, update on public.contacts_repetiteurs to authenticated;
+grant select, insert, update on public.demandes to authenticated;
+grant execute on function public.m_a_contacte(uuid) to authenticated;
