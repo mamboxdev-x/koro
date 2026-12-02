@@ -22,7 +22,8 @@ export default async function Admin() {
 
   return (
     <div className="mx-auto max-w-5xl px-5 py-10">
-      <h1 className="text-4xl">Vérification des répétiteurs</h1>
+      <h1 className="text-4xl">Administration</h1>
+      <h2 className="mt-6 text-2xl">Vérification des répétiteurs</h2>
       <p className="mt-2 text-gris">Vérifie les études et la présentation avant d&apos;accepter. Un répétiteur vérifié devient visible s&apos;il a publié son profil.</p>
       <div className="mt-8 space-y-4">
         {lignes.length === 0 && <p className="text-gris">Aucun répétiteur inscrit pour l&apos;instant.</p>}
