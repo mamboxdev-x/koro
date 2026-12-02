@@ -14,9 +14,9 @@ export default async function Entete() {
   const s = await session();
   const compte = s
     ? [
+        ...(s.profil.role === "admin" ? [{ href: "/admin", label: "Administration" }] : []),
         { href: "/tableau-de-bord", label: "Mon espace" },
         ...(s.profil.role === "repetiteur" ? [{ href: "/profil", label: "Mon profil de répétiteur" }] : []),
-        ...(s.profil.role === "admin" ? [{ href: "/admin", label: "Vérifier les répétiteurs" }] : []),
       ]
     : [
         { href: "/inscription", label: "Créer un compte" },
@@ -37,6 +37,11 @@ export default async function Entete() {
           ))}
           {s ? (
             <>
+              {s.profil.role === "admin" && (
+                <Link href="/admin" className="font-bold text-bic underline-offset-4 hover:underline">
+                  Administration
+                </Link>
+              )}
               <Link href="/tableau-de-bord" className="bouton !px-3.5 !py-1.5 text-sm">
                 Mon espace
               </Link>

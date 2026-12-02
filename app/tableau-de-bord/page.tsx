@@ -34,6 +34,44 @@ const STATUTS: Record<Demande["statut"], string> = {
   annulee: "Annulée",
 };
 
+// Résumé de l'administration, en tête de l'espace de l'admin.
+async function PanneauAdmin() {
+  const { supabase } = await sessionObligatoire();
+  const [aVerifier, repetiteurs, familles, demandes] = await Promise.all([
+    supabase.from("profils").select("id", { count: "exact", head: true }).eq("role", "repetiteur").eq("verifie", false),
+    supabase.from("profils").select("id", { count: "exact", head: true }).eq("role", "repetiteur"),
+    supabase.from("profils").select("id", { count: "exact", head: true }).in("role", ["eleve", "parent"]),
+    supabase.from("demandes").select("id", { count: "exact", head: true }),
+  ]);
+  const chiffres = [
+    { n: repetiteurs.count ?? 0, l: "répétiteurs inscrits" },
+    { n: familles.count ?? 0, l: "élèves et parents" },
+    { n: demandes.count ?? 0, l: "demandes de cours" },
+  ];
+  const attente = aVerifier.count ?? 0;
+  return (
+    <section className="mt-6 rounded-xl border-2 border-bic bg-white p-6">
+      <h2 className="text-2xl">Administration</h2>
+      <p className="mt-1 text-lg">
+        {attente === 0 ? "Aucun répétiteur en attente de vérification." : `${attente} répétiteur${attente > 1 ? "s" : ""} en attente de vérification.`}
+      </p>
+      <dl className="mt-4 flex flex-wrap gap-x-8 gap-y-2 text-gris">
+        {chiffres.map((c) => (
+          <div key={c.l}>
+            <dt className="sr-only">{c.l}</dt>
+            <dd>
+              <span className="text-2xl font-extrabold text-encre">{c.n}</span> {c.l}
+            </dd>
+          </div>
+        ))}
+      </dl>
+      <Link href={attente > 0 ? "/admin?onglet=repetiteurs" : "/admin"} className="bouton mt-5">
+        {attente > 0 ? "Vérifier les répétiteurs" : "Voir les statistiques et les comptes"}
+      </Link>
+    </section>
+  );
+}
+
 const dateCourte = (iso: string) =>
   new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long", timeZone: "Africa/Abidjan" }).format(new Date(iso));
 
@@ -74,11 +112,7 @@ export default async function TableauDeBord({ searchParams }: { searchParams: Pr
       <h1 className="text-4xl font-extrabold">Salut, {profil.nom.split(" ")[0]}.</h1>
       {mdp && <p role="status" className="mt-4 rounded-lg bg-bic/10 px-3 py-2 text-sm font-bold text-bic">Ton nouveau mot de passe est enregistré.</p>}
 
-      {profil.role === "admin" && (
-        <p className="mt-4">
-          <Link href="/admin" className="lien">Vérifier les répétiteurs</Link>
-        </p>
-      )}
+      {profil.role === "admin" && <PanneauAdmin />}
 
       {estRepetiteur && !profilRes.data?.publie && (
         <div className="mt-6 rounded-xl border-2 border-bic bg-bic/5 p-5">
