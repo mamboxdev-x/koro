@@ -2,6 +2,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { FormulaireAvis, FormulaireRemplacement, FormulaireSuivi } from "@/components/FormulairesAgence";
 import { MAITRISE, progression, type Avis, type Suivi } from "@/lib/agence";
+import { ouvrirClasse } from "@/lib/actions-agence";
+import { fenetreClasse } from "@/lib/seances";
 import { sessionObligatoire } from "@/lib/session";
 
 export const metadata = { title: "Suivi des cours", robots: { index: false } };
@@ -21,8 +23,9 @@ type Demande = {
 const date = (d: string) =>
   new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(`${d}T00:00:00Z`));
 
-export default async function PageSuivi({ params }: { params: Promise<{ id: string }> }) {
+export default async function PageSuivi({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ classe?: string }> }) {
   const { id } = await params;
+  const { classe } = await searchParams;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const { supabase, user, profil } = await sessionObligatoire(`/suivi/${id}`);
 
@@ -37,12 +40,14 @@ export default async function PageSuivi({ params }: { params: Promise<{ id: stri
   const estFamille = d.famille_id === user.id;
   if (!estRepetiteur && !estFamille && profil.role !== "admin") notFound();
 
-  const [suivisRes, avisRes, besoinRes, profRes] = await Promise.all([
+  const [suivisRes, avisRes, besoinRes, profRes, seancesRes] = await Promise.all([
     supabase.from("suivis").select("*").eq("demande_id", id).order("date_cours", { ascending: false }).order("cree_le", { ascending: false }),
     supabase.from("avis").select("id, note, commentaire, matiere, nb_cours, cree_le").eq("demande_id", id).maybeSingle(),
     estFamille ? supabase.from("besoins").select("id, statut").eq("demande_id", id).eq("statut", "choisi").maybeSingle() : Promise.resolve({ data: null }),
     estRepetiteur ? supabase.from("profils_repetiteurs").select("matieres").eq("id", user.id).maybeSingle() : Promise.resolve({ data: null }),
+    supabase.from("seances").select("id, debut, duree_min, statut").eq("demande_id", id).eq("statut", "prevue").order("debut", { ascending: false }).limit(3),
   ]);
+  const classeOuverte = ((seancesRes.data ?? []) as { id: string; debut: string; duree_min: number }[]).find((x) => fenetreClasse(x).etat === "ouverte");
   const suivis = (suivisRes.data ?? []) as Suivi[];
   const avis = avisRes.data as Avis | null;
   const prog = progression(suivis);
@@ -62,6 +67,30 @@ export default async function PageSuivi({ params }: { params: Promise<{ id: stri
         <div><dt className="text-sm text-gris">Heures</dt><dd className="text-3xl font-extrabold">{heures}</dd></div>
         <div><dt className="text-sm text-gris">Absences</dt><dd className="text-3xl font-extrabold">{suivis.length - cours.length}</dd></div>
       </dl>
+
+      <section className="mt-8 rounded-xl border-2 border-bic bg-bic/5 p-5">
+        <h2 className="text-2xl">Cours en ligne</h2>
+        {classe === "erreur" && <p role="alert" className="mt-2 font-bold text-rouge">La classe n&apos;a pas pu s&apos;ouvrir. Réessaie dans un instant.</p>}
+        {classeOuverte ? (
+          <>
+            <p className="mt-1">La classe est ouverte.</p>
+            <Link href={`/seance/${classeOuverte.id}/classe`} className="bouton mt-3">
+              {estRepetiteur ? "Retourner en classe" : "Rejoindre la classe"}
+            </Link>
+          </>
+        ) : estRepetiteur ? (
+          <>
+            <p className="mt-1 text-gris">Un clic, et la classe s&apos;ouvre. La famille voit aussitôt un bouton « Rejoindre » sur cette page : pas de code, pas d&apos;horaire à régler.</p>
+            <form action={ouvrirClasse.bind(null, d.id)} className="mt-3">
+              <button className="bouton">Ouvrir la classe maintenant</button>
+            </form>
+          </>
+        ) : (
+          <p className="mt-1 text-gris">
+            Quand {d.repetiteur?.nom.split(" ")[0]} ouvre la classe, un bouton « Rejoindre la classe » apparaît ici. Rechargez la page à l&apos;heure du cours.
+          </p>
+        )}
+      </section>
 
       <section className="mt-10">
         <h2 className="text-2xl">Progrès par compétence</h2>

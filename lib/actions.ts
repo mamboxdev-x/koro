@@ -179,8 +179,10 @@ export async function creerSeance(_: Etat, f: FormData): Promise<Etat> {
   const matiere = texte(f, "matiere");
   const niveau = texte(f, "niveau");
   const duree = Number(f.get("duree_min"));
-  // Le champ date arrive en heure d'Abidjan (UTC+0) : on l'interprète comme tel.
-  const debut = new Date(`${texte(f, "debut")}:00Z`);
+  // Le champ date est à l'heure de l'appareil : on applique son décalage (Abidjan = 0, Paris = -60 l'hiver).
+  const decalage = Number(texte(f, "decalage"));
+  const decalageOk = texte(f, "decalage") !== "" && Number.isInteger(decalage) && Math.abs(decalage) <= 840;
+  const debut = new Date(new Date(`${texte(f, "debut")}:00Z`).getTime() + (decalageOk ? decalage : 0) * 60_000);
 
   if (titre.length < 3 || titre.length > 120) return { erreur: "Le titre doit faire entre 3 et 120 caractères." };
   if (!(MATIERES as readonly string[]).includes(matiere)) return { erreur: "Choisis une matière." };

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
 import {
   LiveKitRoom,
   RoomAudioRenderer,
@@ -14,11 +14,38 @@ import {
   useTrackToggle,
   useTracks,
 } from "@livekit/components-react";
-import { ConnectionState, RoomEvent, Track, VideoQuality, type Participant } from "livekit-client";
+import { ConnectionState, DisconnectReason, MediaDeviceFailure, RoomEvent, Track, VideoQuality, type Participant } from "livekit-client";
 
 type Acces = { jeton: string; serveur: string; estProf: boolean };
 
 const CLE_ECO = "koro:economie-data";
+
+// Les problèmes de micro ou de caméra ne doivent jamais fermer la classe : on les affiche dans un bandeau.
+const Alerte = createContext<(m: string) => void>(() => {});
+
+function messageMedia(f?: MediaDeviceFailure) {
+  if (f === MediaDeviceFailure.PermissionDenied)
+    return "Le micro ou la caméra est bloqué. Touche le cadenas à côté de l'adresse du site, autorise le micro et la caméra, puis recharge la page.";
+  if (f === MediaDeviceFailure.NotFound) return "Aucun micro ou aucune caméra trouvé sur cet appareil. Tu peux quand même écouter et écrire dans la discussion.";
+  if (f === MediaDeviceFailure.DeviceInUse)
+    return "Le micro ou la caméra est déjà utilisé par une autre application (appel WhatsApp, Meet…). Ferme-la, puis rallume ton micro.";
+  return "Impossible d'allumer le micro ou la caméra. Tu peux quand même écouter et écrire dans la discussion.";
+}
+
+function messageConnexion(e: Error) {
+  const m = `${e?.name ?? ""} ${e?.message ?? ""}`;
+  if (/401|403|token|unauthori|permission/i.test(m))
+    return "Le serveur vidéo a refusé l'accès. Recharge la page ; si ça continue, préviens l'équipe Kôrô.";
+  if (/timeout|timed out|could not establish|pc connection|ice|network|fetch|websocket/i.test(m))
+    return "Ton réseau bloque la vidéo (c'est souvent le cas des wifi d'entreprise ou d'école). Passe sur les données mobiles ou un autre wifi, puis réessaie.";
+  return "La connexion à la classe a échoué. Réessaie dans un instant.";
+}
+
+/** Navigateurs intégrés (WhatsApp, Facebook, Instagram…) : ils bloquent souvent le micro et la caméra. */
+function navigateurIntegre() {
+  if (typeof navigator === "undefined") return false;
+  return /FBAN|FBAV|Instagram|WhatsApp|Line\/|TikTok|Snapchat|; wv\)/i.test(navigator.userAgent);
+}
 
 const estProfDe = (p: Participant) => {
   try {
@@ -34,6 +61,18 @@ export function Classe({ seanceId, titre, retour }: { seanceId: string; titre: s
   const [erreur, setErreur] = useState<string | null>(null);
   const [economie, setEconomie] = useState(true);
   const [quitte, setQuitte] = useState(false);
+  const [coupe, setCoupe] = useState(false);
+  const [entre, setEntre] = useState(false);
+  const [micro, setMicro] = useState(true);
+  const [alerte, setAlerte] = useState<string | null>(null);
+  const [detail, setDetail] = useState("");
+  const [integre, setIntegre] = useState(false);
+  const [sansMedia, setSansMedia] = useState(false);
+
+  useEffect(() => {
+    setIntegre(navigateurIntegre());
+    setSansMedia(!navigator.mediaDevices?.getUserMedia);
+  }, []);
 
   useEffect(() => {
     try {
@@ -78,13 +117,26 @@ export function Classe({ seanceId, titre, retour }: { seanceId: string; titre: s
         </div>
       </Panneau>
     );
+  if (coupe)
+    return (
+      <Panneau>
+        <p className="text-2xl font-bold">La connexion a été coupée.</p>
+        <p className="mt-2 text-ligne">C&apos;est souvent le réseau. Vérifie ta connexion, puis reviens en classe.</p>
+        <div className="mt-4 flex flex-wrap justify-center gap-3">
+          <button onClick={() => location.reload()} className="bouton bouton-clair">Revenir en classe</button>
+          <a href={retour} className="bouton border-2 border-papier/40 !bg-transparent">Retour</a>
+        </div>
+      </Panneau>
+    );
   if (erreur)
     return (
       <Panneau>
-        <p className="text-xl font-bold">{erreur}</p>
-        <a href={retour} className="bouton bouton-clair mt-4">
-          Retour à la séance
-        </a>
+        <p className="mx-auto max-w-xl text-xl font-bold">{erreur}</p>
+        <div className="mt-4 flex flex-wrap justify-center gap-3">
+          <button onClick={() => location.reload()} className="bouton bouton-clair">Réessayer</button>
+          <a href={retour} className="bouton border-2 border-papier/40 !bg-transparent">Retour</a>
+        </div>
+        {detail && <p className="mt-6 text-xs text-ligne/60">Détail technique : {detail}</p>}
       </Panneau>
     );
   if (!acces)
@@ -94,27 +146,67 @@ export function Classe({ seanceId, titre, retour }: { seanceId: string; titre: s
       </Panneau>
     );
 
+  // Salle d'attente : un vrai clic avant d'entrer, pour que le téléphone accepte le micro et le son.
+  if (!entre)
+    return (
+      <Panneau>
+        <p className="text-sm uppercase tracking-wide text-ligne">Classe Kôrô</p>
+        <h1 className="mt-1 text-3xl font-extrabold">{titre}</h1>
+        {integre && (
+          <p className="mx-auto mt-5 max-w-md rounded-lg bg-surligneur p-3 text-left text-encre">
+            <strong>Tu as ouvert Kôrô depuis WhatsApp ou Facebook.</strong> Ces applications bloquent souvent le micro. Ouvre plutôt le lien dans
+            Chrome ou Safari : menu ⋮ ou ⋯, puis « Ouvrir dans le navigateur ».
+          </p>
+        )}
+        {sansMedia && !integre && (
+          <p className="mx-auto mt-5 max-w-md rounded-lg bg-surligneur p-3 text-left text-encre">
+            Ce navigateur ne permet pas d&apos;utiliser le micro. Tu pourras écouter et écrire. Pour parler, ouvre Kôrô dans Chrome ou Safari à jour.
+          </p>
+        )}
+        <label className="mx-auto mt-6 flex w-fit cursor-pointer items-center gap-3 text-lg">
+          <input type="checkbox" checked={micro && !sansMedia} disabled={sansMedia} onChange={(e) => setMicro(e.target.checked)} className="size-5 accent-white" />
+          Entrer avec mon micro allumé
+        </label>
+        <p className="mt-2 text-sm text-ligne">Le téléphone va te demander l&apos;autorisation : réponds « Autoriser ».</p>
+        <button onClick={() => setEntre(true)} className="bouton bouton-clair mt-6 text-lg">Entrer en classe</button>
+      </Panneau>
+    );
+
   return (
     <LiveKitRoom
       serverUrl={acces.serveur}
       token={acces.jeton}
       connect
-      audio
-      video={acces.estProf && !economie}
+      audio={micro && !sansMedia}
+      video={acces.estProf && !economie && !sansMedia}
       options={{ adaptiveStream: true, dynacast: true }}
       connectOptions={{ autoSubscribe: false }}
-      onDisconnected={() => setQuitte(true)}
-      onError={() => setErreur("La connexion à la classe a échoué. Réessaie dans un instant.")}
+      onDisconnected={(raison) => (raison === DisconnectReason.CLIENT_INITIATED || raison === undefined ? setQuitte(true) : setCoupe(true))}
+      onMediaDeviceFailure={(f) => setAlerte(messageMedia(f))}
+      onError={(e) => {
+        const f = MediaDeviceFailure.getFailure(e);
+        if (f) return setAlerte(messageMedia(f));
+        setDetail(`${e?.name ?? ""}: ${e?.message ?? ""}`.slice(0, 200));
+        setErreur(messageConnexion(e));
+      }}
       className="flex h-dvh flex-col bg-nuit text-white"
     >
+      <Alerte.Provider value={setAlerte}>
       <Abonnements economie={economie} />
       <RoomAudioRenderer />
       <EnTete titre={titre} economie={economie} changerEconomie={changerEconomie} />
+      {alerte && (
+        <div role="alert" className="flex items-start gap-3 bg-surligneur px-4 py-2 text-encre">
+          <p className="flex-1 text-sm font-bold">{alerte}</p>
+          <button onClick={() => setAlerte(null)} className="text-sm underline">Fermer</button>
+        </div>
+      )}
       <div className="flex min-h-0 flex-1 flex-col md:flex-row">
         <Scene economie={economie} />
         <Cote />
       </div>
       <Commandes estProf={acces.estProf} economie={economie} />
+      </Alerte.Provider>
     </LiveKitRoom>
   );
 }
@@ -304,10 +396,11 @@ function Cote() {
 }
 
 function BoutonPiste({ source, libelleOn, libelleOff }: { source: Track.Source.Microphone | Track.Source.Camera | Track.Source.ScreenShare; libelleOn: string; libelleOff: string }) {
-  const { toggle, enabled, pending } = useTrackToggle({ source });
+  const alerter = useContext(Alerte);
+  const { toggle, enabled, pending } = useTrackToggle({ source, onDeviceError: (e) => alerter(messageMedia(MediaDeviceFailure.getFailure(e))) });
   return (
     <button
-      onClick={() => toggle()}
+      onClick={() => toggle().catch((e: unknown) => alerter(messageMedia(MediaDeviceFailure.getFailure(e))))}
       disabled={pending}
       aria-pressed={enabled}
       className={`rounded-full px-4 py-2.5 text-sm font-bold ${enabled ? "bg-papier text-encre" : "bg-nuit-2 text-white"}`}
