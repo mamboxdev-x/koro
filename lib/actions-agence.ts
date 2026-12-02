@@ -6,6 +6,7 @@ import { session } from "@/lib/session";
 import { MATIERES, NIVEAUX } from "@/lib/seances";
 import { COMMUNES, TELEPHONE } from "@/lib/repetiteurs";
 import type { Etat } from "@/lib/actions";
+import { versAbidjan } from "@/lib/emploi";
 
 const texte = (f: FormData, cle: string) => String(f.get(cle) ?? "").trim();
 const UUID = /^[0-9a-f-]{36}$/i;
@@ -200,4 +201,58 @@ export async function ouvrirClasse(demande: string) {
   const { data, error } = await s.supabase.rpc("ouvrir_classe", { p_demande: demande });
   if (error || typeof data !== "string") redirect(`/suivi/${demande}?classe=erreur`);
   redirect(`/seance/${data}/classe`);
+}
+
+// Emploi du temps ------------------------------------------------------------------------
+
+export async function ajouterCreneau(_: Etat, f: FormData): Promise<Etat> {
+  const s = await session();
+  if (!s || s.profil.role !== "repetiteur") return { erreur: "Réservé au répétiteur." };
+  const demande = texte(f, "demande_id");
+  const jour = Number(texte(f, "jour"));
+  const heure = texte(f, "heure");
+  const dureeMin = Number(texte(f, "duree_min"));
+  const mode = texte(f, "mode");
+  const decalage = Number(texte(f, "decalage"));
+  if (!UUID.test(demande)) return { erreur: "Cours introuvable." };
+  if (!Number.isInteger(jour) || jour < 1 || jour > 7) return { erreur: "Choisis le jour." };
+  if (!/^\d{2}:\d{2}$/.test(heure)) return { erreur: "Indique l'heure." };
+  if (![30, 45, 60, 90, 120, 150, 180].includes(dureeMin)) return { erreur: "Choisis la durée." };
+  if (mode !== "domicile" && mode !== "en_ligne") return { erreur: "À la maison ou en ligne ?" };
+  const abj = versAbidjan(jour, heure, Number.isInteger(decalage) && Math.abs(decalage) <= 840 ? decalage : 0);
+  if (abj.heure < "06:00" || abj.heure > "22:00") return { erreur: "Les cours se placent entre 6 h et 22 h (heure d'Abidjan)." };
+  const { error } = await s.supabase.from("creneaux").insert({ demande_id: demande, jour: abj.jour, heure: abj.heure, duree_min: dureeMin, mode });
+  if (error) return { erreur: error.message.includes("Trop de") ? "14 créneaux au maximum par cours." : "Créneau non enregistré." };
+  revalidatePath(`/suivi/${demande}`);
+  revalidatePath("/emploi-du-temps");
+  return { ok: "Créneau ajouté à l'emploi du temps." };
+}
+
+export async function supprimerCreneau(id: string, demande: string) {
+  const s = await session();
+  if (!s || !UUID.test(id) || !UUID.test(demande)) return;
+  await s.supabase.from("creneaux").delete().eq("id", id);
+  revalidatePath(`/suivi/${demande}`);
+  revalidatePath("/emploi-du-temps");
+}
+
+export async function annulerDate(_: Etat, f: FormData): Promise<Etat> {
+  const s = await session();
+  if (!s) return { erreur: "Connecte-toi." };
+  const creneau = texte(f, "creneau_id");
+  const date = texte(f, "date_cours");
+  const raison = texte(f, "raison");
+  if (!UUID.test(creneau) || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return { erreur: "Cours introuvable." };
+  if (raison.length < 3 || raison.length > 200) return { erreur: "Indique la raison en quelques mots." };
+  const { error } = await s.supabase.from("creneaux_annules").insert({ creneau_id: creneau, date_cours: date, raison, par: s.user.id });
+  if (error) return { erreur: error.code === "23505" ? "Ce cours est déjà annulé." : "Seuls les cours à venir peuvent être annulés." };
+  revalidatePath("/emploi-du-temps");
+  return { ok: "Cours annulé. L'autre personne le voit dans son emploi du temps." };
+}
+
+export async function retablirDate(creneau: string, date: string) {
+  const s = await session();
+  if (!s || !UUID.test(creneau) || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return;
+  await s.supabase.from("creneaux_annules").delete().eq("creneau_id", creneau).eq("date_cours", date);
+  revalidatePath("/emploi-du-temps");
 }
