@@ -73,9 +73,17 @@ function Exercice() {
 }
 
 const ETAPES = [
-  "Tu cherches par matière, par niveau et par commune. Chaque répétiteur affiché a été vérifié par l'équipe Kôrô : études, présentation, sérieux.",
-  "Tu lui envoies une demande en expliquant ton besoin. S'il accepte, vous recevez chacun le numéro de l'autre.",
-  "Vous vous mettez d'accord : il vient à la maison, ou vous faites cours en ligne dans la classe Kôrô, avec un mode qui économise la data.",
+  "Vous décrivez le besoin de votre enfant : classe, matières, commune, horaires. Deux minutes, depuis votre téléphone.",
+  "L'équipe Kôrô vous propose jusqu'à 3 répétiteurs vérifiés, choisis pour lui, sous 48 heures. Vous choisissez.",
+  "Il vient à la maison, ou vous faites cours en ligne dans la classe Kôrô, avec un mode qui économise la data.",
+  "Après chaque cours, vous recevez une fiche : ce qui a été travaillé, ce qui est acquis, ce qui reste à faire.",
+];
+
+const GARANTIES = [
+  ["Vérifié en 5 points", "Identité, diplôme, casier judiciaire, deux références appelées, test de matière. Vous voyez exactement ce qui a été contrôlé."],
+  ["Des progrès visibles", "Une fiche après chaque cours, compétence par compétence. Vous savez si ça marche, pas seulement que vous avez payé."],
+  ["Des avis vrais", "Seules les familles qui ont eu de vrais cours peuvent noter un répétiteur."],
+  ["Remplacé si ça ne va pas", "Le premier cours ne convient pas ? On vous propose un autre répétiteur sous 72 heures."],
 ];
 
 export default function Accueil() {
@@ -85,17 +93,17 @@ export default function Accueil() {
         <div className="mx-auto grid max-w-6xl gap-16 py-10 pl-[calc(var(--marge,3.5rem)+1.25rem)] pr-5 md:grid-cols-[1.1fr_1fr] md:gap-10 md:py-16">
           <div>
             <p className="main text-xl leading-8 text-bic">{dateDuJour()}</p>
-            <h1 className="mt-8 text-[2.6rem] leading-[1.05] md:text-6xl">Un répétiteur sérieux, chez toi ou en ligne.</h1>
+            <h1 className="mt-8 text-[2.6rem] leading-[1.05] md:text-6xl">Le répétiteur de votre enfant, vérifié, suivi, et remplacé si ça ne va pas.</h1>
             <p className="mt-6 max-w-[34rem] text-lg leading-8">
-              Kôrô t&apos;aide à trouver un répétiteur vérifié près de chez toi : étudiant brillant ou enseignant, il vient à la
-              maison. Si c&apos;est plus pratique, vous faites cours en ligne, directement sur Kôrô.
+              Dites-nous ce dont votre enfant a besoin. Kôrô vous propose des répétiteurs vérifiés près de chez vous, à la maison ou
+              en ligne, et vous montre ses progrès après chaque cours.
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
-              <Link href="/repetiteurs" className="bouton text-lg">
-                Trouver un répétiteur
+              <Link href="/besoin" className="bouton text-lg">
+                Décrire mon besoin
               </Link>
-              <Link href="/inscription?role=repetiteur" className="font-bold text-bic underline decoration-2 underline-offset-4">
-                Je donne des cours
+              <Link href="/repetiteurs" className="font-bold text-bic underline decoration-2 underline-offset-4">
+                Chercher moi-même
               </Link>
             </div>
           </div>
@@ -107,7 +115,7 @@ export default function Accueil() {
 
       <section className="mx-auto max-w-6xl px-5 py-16 md:py-20">
         <div className="grid gap-10 md:grid-cols-[1fr_1.4fr]">
-          <h2 className="text-3xl md:text-4xl">Comment trouver ton répétiteur</h2>
+          <h2 className="text-3xl md:text-4xl">Comment ça marche</h2>
           <ol className="space-y-7">
             {ETAPES.map((e, i) => (
               <li key={i} className="grid grid-cols-[2.5rem_1fr] gap-2">
@@ -116,6 +124,21 @@ export default function Accueil() {
               </li>
             ))}
           </ol>
+        </div>
+      </section>
+
+      <section className="border-y-2 border-ligne bg-white">
+        <div className="mx-auto max-w-6xl px-5 py-16 md:py-20">
+          <h2 className="text-3xl md:text-4xl">Ce que Kôrô vous garantit</h2>
+          <div className="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+            {GARANTIES.map(([t, d]) => (
+              <div key={t}>
+                <p className="main text-2xl text-rouge">✓</p>
+                <h3 className="mt-1 text-xl font-extrabold">{t}</h3>
+                <p className="mt-2 leading-7 text-gris">{d}</p>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 
@@ -136,18 +159,18 @@ export default function Accueil() {
         <div>
           <h2 className="text-2xl md:text-3xl">Vous êtes parent</h2>
           <p className="mt-3 text-lg leading-8 text-gris">
-            Vous cherchez quelqu&apos;un de sérieux pour votre enfant, qui vienne à la maison. Sur Kôrô, chaque répétiteur est
-            vérifié, et vous voyez ses études, ses matières et son tarif avant de le contacter.
+            Vous cherchez quelqu&apos;un de sérieux, qui entre chez vous en toute confiance. Kôrô vérifie chaque répétiteur, vous en
+            propose trois, et vous montre après chaque cours ce que votre enfant a vraiment appris.
           </p>
-          <Link href="/inscription?role=parent" className="mt-4 inline-block font-bold text-bic underline decoration-2 underline-offset-4">
-            Créer un compte parent
+          <Link href="/besoin" className="mt-4 inline-block font-bold text-bic underline decoration-2 underline-offset-4">
+            Décrire le besoin de mon enfant
           </Link>
         </div>
         <div>
           <h2 className="text-2xl md:text-3xl">Vous donnez des cours</h2>
           <p className="mt-3 text-lg leading-8 text-gris">
-            Étudiant ou enseignant, créez votre profil : matières, niveaux, communes où vous vous déplacez. Une fois vérifié,
-            les familles vous trouvent. Et quand la distance est un problème, vous faites cours en ligne sur Kôrô.
+            Étudiant ou enseignant, créez votre profil gratuitement : matières, niveaux, communes. Une fois vérifié, l&apos;équipe
+            vous propose aux familles qui vous correspondent. Vos fiches de suivi et vos avis construisent votre réputation.
           </p>
           <Link href="/inscription?role=repetiteur" className="mt-4 inline-block font-bold text-bic underline decoration-2 underline-offset-4">
             Créer un compte répétiteur

@@ -128,3 +128,5 @@ h1, h2, h3 {
 .legal li + li { margin-top: 0.35rem; }
 .legal strong { color: var(--color-encre); }
 .legal a { color: var(--color-bic); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+
+.lien { font-weight: 700; color: var(--color-bic); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }

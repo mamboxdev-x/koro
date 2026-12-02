@@ -1,4 +1,5 @@
-import { verifierRepetiteur } from "@/lib/actions-repetiteurs";
+import { enregistrerVerification } from "@/lib/actions-agence";
+import { POINTS_VERIFICATION, type Verification } from "@/lib/agence";
 import { modesTexte, type ProfilRepetiteur } from "@/lib/repetiteurs";
 import type { createClient } from "@/lib/supabase/server";
 
@@ -13,9 +14,19 @@ export default async function VerificationRepetiteurs({ supabase }: { supabase: 
     .order("cree_le", { ascending: false })
     .limit(200);
   const lignes = (data ?? []) as unknown as Ligne[];
+  const { data: v } = await supabase.from("verifications").select("id, identite, diplome, casier, references_ok, test_matiere");
+  const verifs = new Map(((v ?? []) as Verification[]).map((x) => [x.id, x]));
   return (
     <section>
-      <p className="text-gris">Vérifie les études et la présentation avant d&apos;accepter. Un répétiteur vérifié devient visible s&apos;il a publié son profil.</p>
+      <p className="text-gris">
+        Coche chaque point seulement après l&apos;avoir contrôlé. Le répétiteur devient visible quand l&apos;identité, le diplôme et le casier judiciaire sont
+        vérifiés (et qu&apos;il a publié son profil). Les familles voient exactement les points cochés.
+      </p>
+      <ul className="mt-3 list-disc pl-5 text-sm text-gris">
+        <li>Diplôme : authentification en ligne sur le site du MESRS, ou original présenté en entretien.</li>
+        <li>Casier judiciaire : extrait demandé par le répétiteur sur e-justice.ci, à montrer.</li>
+        <li>Références : appeler deux personnes (parents d&apos;anciens élèves, enseignant, école).</li>
+      </ul>
       <div className="mt-6 space-y-4">
         {lignes.length === 0 && <p className="text-gris">Aucun répétiteur inscrit pour l&apos;instant.</p>}
         {lignes.map((l) => {
@@ -37,10 +48,17 @@ export default async function VerificationRepetiteurs({ supabase }: { supabase: 
                   <p className="mt-2 whitespace-pre-line text-sm text-gris">{r.bio || "Pas de présentation."}</p>
                 </>
               )}
-              <form action={verifierRepetiteur.bind(null, l.id, !l.verifie)} className="mt-4">
-                <button className={l.verifie ? "text-sm font-bold text-rouge underline" : "bouton"}>
-                  {l.verifie ? "Retirer la vérification" : "Marquer comme vérifié"}
-                </button>
+              <form action={enregistrerVerification.bind(null, l.id)} className="mt-4">
+                <fieldset className="flex flex-wrap gap-x-5 gap-y-2">
+                  <legend className="sr-only">Points vérifiés</legend>
+                  {POINTS_VERIFICATION.map((pt) => (
+                    <label key={pt.cle} className="flex items-center gap-2 text-sm">
+                      <input type="checkbox" name={pt.cle} defaultChecked={verifs.get(l.id)?.[pt.cle] ?? false} className="size-4 accent-[var(--color-bic)]" />
+                      {pt.detail}
+                    </label>
+                  ))}
+                </fieldset>
+                <button className="bouton mt-3 !py-2">Enregistrer la vérification</button>
               </form>
             </article>
           );
