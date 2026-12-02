@@ -1,5 +1,6 @@
 import Link from "next/link";
 import BesoinsFamille from "@/components/BesoinsFamille";
+import ProchainsCours from "@/components/ProchainsCours";
 import { CarteSeance } from "@/components/CarteSeance";
 import { FormulaireCode, FormulaireSeance } from "@/components/Formulaires";
 import { annulerDemande, repondreDemande } from "@/lib/actions-repetiteurs";
@@ -152,6 +153,7 @@ export default async function TableauDeBord({ searchParams }: { searchParams: Pr
           </div>
         </div>
       )}
+      {(estFamille || estRepetiteur) && <ProchainsCours supabase={supabase} userId={user.id} />}
       {estFamille && <BesoinsFamille supabase={supabase} userId={user.id} />}
 
       {(estRepetiteur || estFamille) && (

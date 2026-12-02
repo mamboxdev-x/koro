@@ -4,6 +4,10 @@ import { FormulaireAvis, FormulaireRemplacement, FormulaireSuivi } from "@/compo
 import { MAITRISE, progression, type Avis, type Suivi } from "@/lib/agence";
 import { ouvrirClasse } from "@/lib/actions-agence";
 import { fenetreClasse } from "@/lib/seances";
+import { ajouterJours, aujourdhuiAbidjan, duree, occurrences, type Creneau } from "@/lib/emploi";
+import { supprimerCreneau } from "@/lib/actions-agence";
+import { FormulaireCreneau } from "@/components/FormulairesEmploi";
+import { HeureLocale } from "@/components/HeureLocale";
 import { sessionObligatoire } from "@/lib/session";
 
 export const metadata = { title: "Suivi des cours", robots: { index: false } };
@@ -40,13 +44,17 @@ export default async function PageSuivi({ params, searchParams }: { params: Prom
   const estFamille = d.famille_id === user.id;
   if (!estRepetiteur && !estFamille && profil.role !== "admin") notFound();
 
-  const [suivisRes, avisRes, besoinRes, profRes, seancesRes] = await Promise.all([
+  const [suivisRes, avisRes, besoinRes, profRes, seancesRes, creneauxRes] = await Promise.all([
     supabase.from("suivis").select("*").eq("demande_id", id).order("date_cours", { ascending: false }).order("cree_le", { ascending: false }),
     supabase.from("avis").select("id, note, commentaire, matiere, nb_cours, cree_le").eq("demande_id", id).maybeSingle(),
     estFamille ? supabase.from("besoins").select("id, statut").eq("demande_id", id).eq("statut", "choisi").maybeSingle() : Promise.resolve({ data: null }),
     estRepetiteur ? supabase.from("profils_repetiteurs").select("matieres").eq("id", user.id).maybeSingle() : Promise.resolve({ data: null }),
     supabase.from("seances").select("id, debut, duree_min, statut").eq("demande_id", id).eq("statut", "prevue").order("debut", { ascending: false }).limit(3),
+    supabase.from("creneaux").select("*").eq("demande_id", id).order("jour").order("heure"),
   ]);
+  const creneaux = (creneauxRes.data ?? []) as Creneau[];
+  const auj = aujourdhuiAbidjan();
+  const prochaines = occurrences(creneaux, [], auj, ajouterJours(auj, 6));
   const classeOuverte = ((seancesRes.data ?? []) as { id: string; debut: string; duree_min: number }[]).find((x) => fenetreClasse(x).etat === "ouverte");
   const suivis = (suivisRes.data ?? []) as Suivi[];
   const avis = avisRes.data as Avis | null;
@@ -89,6 +97,40 @@ export default async function PageSuivi({ params, searchParams }: { params: Prom
           <p className="mt-1 text-gris">
             Quand {d.repetiteur?.nom.split(" ")[0]} ouvre la classe, un bouton « Rejoindre la classe » apparaît ici. Rechargez la page à l&apos;heure du cours.
           </p>
+        )}
+      </section>
+
+      <section id="emploi" className="mt-8 scroll-mt-24 rounded-xl border-2 border-ligne bg-white p-5">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 className="text-2xl">Emploi du temps de ce cours</h2>
+          <Link href="/emploi-du-temps" className="lien text-sm">Voir toute ma semaine</Link>
+        </div>
+        {creneaux.length === 0 ? (
+          <p className="mt-2 text-gris">{estRepetiteur ? "Ajoute les créneaux convenus avec la famille : ils reviennent chaque semaine." : "Le répétiteur n'a pas encore fixé les créneaux."}</p>
+        ) : (
+          <ul className="mt-3 divide-y divide-ligne">
+            {creneaux.map((c) => {
+              const o = prochaines.find((x) => x.creneau.id === c.id);
+              return (
+                <li key={c.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
+                  <span>
+                    <strong className="capitalize">{o ? <>Chaque <HeureLocale iso={o.debutIso} format="jourHeure" /></> : `Jour ${c.jour}`}</strong>
+                    <span className="text-gris"> · {duree(c.duree_min)} · {c.mode === "en_ligne" ? "en ligne" : "à la maison"}</span>
+                  </span>
+                  {estRepetiteur && (
+                    <form action={supprimerCreneau.bind(null, c.id, d.id)}>
+                      <button className="text-sm text-rouge underline">Retirer</button>
+                    </form>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        )}
+        {estRepetiteur && (
+          <div className="mt-4 border-t-2 border-ligne pt-4">
+            <FormulaireCreneau demandeId={d.id} modeParDefaut="domicile" />
+          </div>
         )}
       </section>
 
