@@ -6,7 +6,7 @@ import type { Etat } from "@/lib/actions";
 import { MATIERES, NIVEAUX } from "@/lib/seances";
 import { COMMUNES, type ProfilRepetiteur } from "@/lib/repetiteurs";
 
-function Message({ etat }: { etat: Etat }) {
+export function Message({ etat }: { etat: Etat }) {
   if (etat?.erreur)
     return (
       <p role="alert" className="rounded-lg bg-rouge/10 px-3 py-2 text-sm font-bold text-rouge">
@@ -22,7 +22,7 @@ function Message({ etat }: { etat: Etat }) {
   return null;
 }
 
-function Cases({ nom, options, choisis, max }: { nom: string; options: readonly string[]; choisis: string[]; max: number }) {
+export function Cases({ nom, options, choisis, max }: { nom: string; options: readonly string[]; choisis: string[]; max: number }) {
   const [sel, setSel] = useState<string[]>(choisis);
   return (
     <div className="flex flex-wrap gap-2">

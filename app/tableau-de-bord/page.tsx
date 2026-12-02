@@ -1,4 +1,5 @@
 import Link from "next/link";
+import BesoinsFamille from "@/components/BesoinsFamille";
 import { CarteSeance } from "@/components/CarteSeance";
 import { FormulaireCode, FormulaireSeance } from "@/components/Formulaires";
 import { annulerDemande, repondreDemande } from "@/lib/actions-repetiteurs";
@@ -37,12 +38,14 @@ const STATUTS: Record<Demande["statut"], string> = {
 // Résumé de l'administration, en tête de l'espace de l'admin.
 async function PanneauAdmin() {
   const { supabase } = await sessionObligatoire();
-  const [aVerifier, repetiteurs, familles, demandes] = await Promise.all([
+  const [aVerifier, repetiteurs, familles, demandes, besoins] = await Promise.all([
     supabase.from("profils").select("id", { count: "exact", head: true }).eq("role", "repetiteur").eq("verifie", false),
     supabase.from("profils").select("id", { count: "exact", head: true }).eq("role", "repetiteur"),
     supabase.from("profils").select("id", { count: "exact", head: true }).in("role", ["eleve", "parent"]),
     supabase.from("demandes").select("id", { count: "exact", head: true }),
+    supabase.from("besoins").select("id", { count: "exact", head: true }).eq("statut", "nouveau"),
   ]);
+  const aTraiter = besoins.count ?? 0;
   const chiffres = [
     { n: repetiteurs.count ?? 0, l: "répétiteurs inscrits" },
     { n: familles.count ?? 0, l: "élèves et parents" },
@@ -52,6 +55,9 @@ async function PanneauAdmin() {
   return (
     <section className="mt-6 rounded-xl border-2 border-bic bg-white p-6">
       <h2 className="text-2xl">Administration</h2>
+      <p className="mt-1 text-lg font-bold">
+        {aTraiter === 0 ? "Aucune famille n'attend de proposition." : `${aTraiter} famille${aTraiter > 1 ? "s attendent" : " attend"} vos propositions de répétiteurs.`}
+      </p>
       <p className="mt-1 text-lg">
         {attente === 0 ? "Aucun répétiteur en attente de vérification." : `${attente} répétiteur${attente > 1 ? "s" : ""} en attente de vérification.`}
       </p>
@@ -65,9 +71,12 @@ async function PanneauAdmin() {
           </div>
         ))}
       </dl>
-      <Link href={attente > 0 ? "/admin?onglet=repetiteurs" : "/admin"} className="bouton mt-5">
-        {attente > 0 ? "Vérifier les répétiteurs" : "Voir les statistiques et les comptes"}
-      </Link>
+      <div className="mt-5 flex flex-wrap gap-3">
+        {aTraiter > 0 && <Link href="/admin?onglet=besoins" className="bouton">Proposer des répétiteurs</Link>}
+        <Link href={attente > 0 ? "/admin?onglet=repetiteurs" : "/admin"} className={aTraiter > 0 ? "bouton bouton-clair" : "bouton"}>
+          {attente > 0 ? "Vérifier les répétiteurs" : "Voir les statistiques et les comptes"}
+        </Link>
+      </div>
     </section>
   );
 }
@@ -75,8 +84,8 @@ async function PanneauAdmin() {
 const dateCourte = (iso: string) =>
   new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long", timeZone: "Africa/Abidjan" }).format(new Date(iso));
 
-export default async function TableauDeBord({ searchParams }: { searchParams: Promise<{ mdp?: string }> }) {
-  const { mdp } = await searchParams;
+export default async function TableauDeBord({ searchParams }: { searchParams: Promise<{ mdp?: string; besoin?: string }> }) {
+  const { mdp, besoin } = await searchParams;
   const { supabase, user, profil } = await sessionObligatoire();
   const estRepetiteur = profil.role === "repetiteur";
   const estFamille = profil.role === "eleve" || profil.role === "parent";
@@ -112,6 +121,11 @@ export default async function TableauDeBord({ searchParams }: { searchParams: Pr
       <h1 className="text-4xl font-extrabold">Salut, {profil.nom.split(" ")[0]}.</h1>
       {mdp && <p role="status" className="mt-4 rounded-lg bg-bic/10 px-3 py-2 text-sm font-bold text-bic">Ton nouveau mot de passe est enregistré.</p>}
 
+      {besoin && (
+        <p role="status" className="mt-4 rounded-lg bg-bic/10 px-3 py-2 font-bold text-bic">
+          Demande envoyée. L&apos;équipe Kôrô vous propose jusqu&apos;à 3 répétiteurs vérifiés sous 48 heures.
+        </p>
+      )}
       {profil.role === "admin" && <PanneauAdmin />}
 
       {estRepetiteur && !profilRes.data?.publie && (
@@ -129,16 +143,21 @@ export default async function TableauDeBord({ searchParams }: { searchParams: Pr
       )}
 
       {estFamille && (
-        <div className="mt-6 flex flex-wrap items-center gap-4">
-          <Link href="/repetiteurs" className="bouton">Trouver un répétiteur</Link>
-          <span className="text-gris">par matière, niveau et commune.</span>
+        <div className="mt-6 rounded-xl border-2 border-bic bg-white p-5">
+          <p className="text-lg font-bold">Besoin d&apos;un répétiteur ?</p>
+          <p className="mt-1 text-gris">Décrivez le besoin : on vous propose 3 répétiteurs vérifiés. Ou cherchez vous-même.</p>
+          <div className="mt-4 flex flex-wrap gap-3">
+            <Link href="/besoin" className="bouton">Décrire mon besoin</Link>
+            <Link href="/repetiteurs" className="bouton bouton-clair">Chercher moi-même</Link>
+          </div>
         </div>
       )}
+      {estFamille && <BesoinsFamille supabase={supabase} userId={user.id} />}
 
       {(estRepetiteur || estFamille) && (
         <section className="mt-10">
           <h2 className="text-2xl">
-            {estRepetiteur ? "Demandes reçues" : "Mes demandes"}
+            {estRepetiteur ? "Demandes reçues" : "Mes répétiteurs"}
             {enAttente > 0 && <span className="ml-2 rounded-full bg-bic px-2.5 py-0.5 align-middle text-sm text-white">{enAttente}</span>}
           </h2>
           {demandes.length === 0 ? (
@@ -183,6 +202,11 @@ export default async function TableauDeBord({ searchParams }: { searchParams: Pr
                     </p>
                   )}
 
+                  {d.statut === "acceptee" && (
+                    <Link href={`/suivi/${d.id}`} className="bouton mt-4 !py-2">
+                      {estRepetiteur ? "Fiches de cours et progrès" : "Voir les progrès"}
+                    </Link>
+                  )}
                   {estRepetiteur && d.statut === "envoyee" && (
                     <div className="mt-4 flex gap-3">
                       <form action={repondreDemande.bind(null, d.id, true)}>

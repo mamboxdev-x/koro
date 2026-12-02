@@ -5,27 +5,30 @@ import Faq, { type Question } from "@/components/Faq";
 export const metadata: Metadata = {
   title: "Comment ça marche",
   description:
-    "Trouver un répétiteur vérifié, lui envoyer une demande, choisir le cours à domicile ou en ligne : tout le fonctionnement de Kôrô.",
+    "Décrivez le besoin de votre enfant, choisissez parmi 3 répétiteurs vérifiés en 5 points, suivez ses progrès après chaque cours : tout le fonctionnement de Kôrô.",
   alternates: { canonical: "/comment-ca-marche" },
 };
 
 const FAMILLES = [
-  { t: "Cherche", d: "Choisis la matière, le niveau et ta commune. Chaque répétiteur affiché a été vérifié par l’équipe Kôrô." },
-  { t: "Lis les profils", d: "Études, expérience, communes où il se déplace, tarif indicatif, présentation : tout est visible avant de contacter." },
-  { t: "Envoie une demande", d: "Explique ton besoin : classe, difficultés, nombre de séances. Le répétiteur accepte ou refuse." },
-  { t: "Mettez-vous d’accord", d: "S’il accepte, vous recevez chacun le numéro de l’autre. Vous choisissez : il vient à la maison, ou vous faites cours en ligne sur Kôrô." },
+  { t: "Décrivez le besoin", d: "Classe, matières, commune, horaires, objectif. Ou cherchez vous-même parmi les profils vérifiés." },
+  { t: "Recevez 3 propositions", d: "Sous 48 heures, l’équipe Kôrô vous propose jusqu’à 3 répétiteurs vérifiés, choisis pour votre enfant, avec un mot sur chacun." },
+  { t: "Choisissez", d: "Le répétiteur confirme, vous recevez son numéro et fixez le premier cours : à la maison ou en ligne sur Kôrô." },
+  { t: "Suivez les progrès", d: "Après chaque cours, une fiche : compétences travaillées, ce qui est acquis, ce qui reste à faire. Le premier cours ne va pas ? On remplace sous 72 heures." },
 ];
 
 const REPETITEURS = [
-  { t: "Crée ton compte répétiteur", d: "Gratuit. Choisis « Répétiteur » à l’inscription." },
+  { t: "Crée ton compte répétiteur", d: "Gratuit, sans frais d’activation. Choisis « Répétiteur » à l’inscription." },
   { t: "Complète ton profil", d: "Présentation, études, matières, niveaux, communes, tarif. Rends-le visible." },
-  { t: "Vérification", d: "L’équipe Kôrô relit ton profil. Une fois vérifié, les familles te trouvent dans la recherche." },
-  { t: "Réponds aux demandes", d: "Accepte celles qui te conviennent. Pour les cours en ligne, programme une séance et envoie le code à tes élèves." },
+  { t: "Vérification en 5 points", d: "Identité, diplôme, extrait de casier judiciaire (à demander sur e-justice.ci), deux références, test de matière. Chaque point vérifié s’affiche sur ton profil." },
+  { t: "Donne tes cours, remplis les fiches", d: "L’équipe te propose aux familles qui te correspondent. Après chaque cours, une fiche de suivi : c’est elle qui construit tes avis et ta réputation." },
 ];
 
 const QUESTIONS: Question[] = [
-  { q: "Kôrô est-il payant ?", r: "Non. Créer un compte, chercher un répétiteur et envoyer une demande sont gratuits. Le prix des cours se décide entre la famille et le répétiteur, et se règle directement entre eux pour le moment." },
-  { q: "Comment les répétiteurs sont-ils vérifiés ?", r: "L’équipe Kôrô relit chaque profil (études, expérience, présentation) avant qu’il apparaisse dans la recherche. Un profil vérifié porte la mention « Profil vérifié par Kôrô ». Cette vérification ne remplace pas votre jugement : rencontrez le répétiteur avant de vous engager." },
+  { q: "Kôrô est-il payant ?", r: "Créer un compte, décrire votre besoin et recevoir des propositions sont gratuits, pour les familles comme pour les répétiteurs. Pour le moment, le prix des cours se règle directement avec le répétiteur." },
+  { q: "Comment les répétiteurs sont-ils vérifiés ?", r: "En 5 points : pièce d’identité, diplôme authentifié, extrait de casier judiciaire, deux références appelées, test de matière. Un répétiteur n’apparaît qu’après les trois premiers. Sur chaque profil, vous voyez exactement les points contrôlés. Rencontrez quand même le répétiteur avant de vous engager." },
+  { q: "Que contient la fiche de suivi ?", r: "Après chaque cours, le répétiteur indique les compétences travaillées et le niveau atteint (pas acquis, en cours, acquis, maîtrisé), les points forts, ce qui reste à travailler et les devoirs. Vous voyez l’évolution d’un cours à l’autre." },
+  { q: "Et si le répétiteur ne convient pas ?", r: "Depuis la page de suivi, demandez un remplacement en expliquant pourquoi. L’équipe Kôrô vous propose un autre répétiteur sous 72 heures." },
+  { q: "Les avis sont-ils fiables ?", r: "Seule une famille qui a eu au moins un cours avec fiche de suivi peut noter un répétiteur. Personne ne peut écrire d’avis sans avoir réellement pris de cours." },
   { q: "Cours à domicile ou en ligne : comment choisir ?", r: "À domicile, le répétiteur vient à la maison, comme un maître de maison. En ligne, vous vous retrouvez dans la classe Kôrô depuis un téléphone ou un ordinateur : pratique si vous habitez loin, ou pour des séances le soir. Beaucoup de familles alternent les deux." },
   { q: "La classe en ligne consomme-t-elle beaucoup de data ?", r: "Le mode « économie de data » est activé d’office : tu entends le répétiteur et tu vois son écran partagé, sans télécharger les caméras de toute la classe. Sur le wifi, tu peux le couper pour voir tout le monde." },
   { q: "Mon numéro de téléphone est-il public ?", r: "Non. Le numéro d’une famille n’est vu que par le répétiteur qu’elle contacte. Celui du répétiteur n’est montré qu’aux familles dont il a accepté la demande." },
@@ -63,7 +66,7 @@ export default function CommentCaMarche() {
         répétiteur la choisissent.
       </p>
       <div className="mt-12 grid gap-14 md:grid-cols-2">
-        <Etapes titre="Pour les familles" etapes={FAMILLES} lien={{ href: "/repetiteurs", label: "Trouver un répétiteur" }} />
+        <Etapes titre="Pour les familles" etapes={FAMILLES} lien={{ href: "/besoin", label: "Décrire mon besoin" }} />
         <Etapes titre="Pour les répétiteurs" etapes={REPETITEURS} lien={{ href: "/inscription?role=repetiteur", label: "Devenir répétiteur" }} />
       </div>
       <div className="mt-16 max-w-3xl">

@@ -1,6 +1,7 @@
 import { ImageResponse } from "next/og";
+import { MOT_SVG, SYMBOLE_SVG, svgDataUri } from "@/lib/logo-svg";
 
-export const alt = "Kôrô, des répétiteurs vérifiés, à domicile ou en ligne, en Côte d’Ivoire";
+export const alt = "Kôrô : le répétiteur de votre enfant, vérifié, suivi, et remplacé si ça ne va pas";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -14,12 +15,17 @@ export default function Image() {
           <div key={i} style={{ position: "absolute", left: 0, right: 0, top: 30 + i * 32, height: 2, background: "#cddbf0" }} />
         ))}
         <div style={{ position: "absolute", top: 0, bottom: 0, left: 120, width: 4, background: "#e0565b" }} />
-        <div style={{ display: "flex", flexDirection: "column", paddingLeft: 170, paddingTop: 110, paddingRight: 80 }}>
-          <div style={{ fontSize: 44, fontWeight: 800, color: "#1d3f9a" }}>Kôrô</div>
-          <div style={{ fontSize: 80, fontWeight: 800, color: "#1e2230", lineHeight: 1.05, marginTop: 28 }}>
-            Un répétiteur sérieux, chez toi ou en ligne.
+        <div style={{ display: "flex", flexDirection: "column", paddingLeft: 170, paddingTop: 80, paddingRight: 80 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={svgDataUri(SYMBOLE_SVG)} width={58} height={72} alt="" />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={svgDataUri(MOT_SVG)} width={113} height={52} alt="" />
           </div>
-          <div style={{ fontSize: 32, color: "#5e6472", marginTop: 34 }}>Profils vérifiés, à Abidjan et dans toute la Côte d’Ivoire</div>
+          <div style={{ fontSize: 66, fontWeight: 800, color: "#1e2230", lineHeight: 1.08, marginTop: 30 }}>
+            Le répétiteur de votre enfant, vérifié, suivi, et remplacé si ça ne va pas.
+          </div>
+          <div style={{ fontSize: 30, color: "#5e6472", marginTop: 30 }}>À domicile ou en ligne, à Abidjan et dans toute la Côte d’Ivoire</div>
         </div>
       </div>
     ),

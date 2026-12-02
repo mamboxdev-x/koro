@@ -4,7 +4,7 @@ import { SITE_URL } from "@/lib/site";
 
 export const revalidate = 3600;
 
-const PAGES = ["/", "/repetiteurs", "/comment-ca-marche", "/a-propos", "/inscription", "/mentions-legales", "/confidentialite", "/cgu"];
+const PAGES = ["/", "/besoin", "/repetiteurs", "/comment-ca-marche", "/a-propos", "/inscription", "/mentions-legales", "/confidentialite", "/cgu"];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const maintenant = new Date();

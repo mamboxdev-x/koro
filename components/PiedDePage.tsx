@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { LogoKoro } from "@/components/Logo";
 
 const LIENS = [
   { href: "/a-propos", label: "À propos" },
@@ -12,7 +13,7 @@ export default function PiedDePage() {
     <footer className="border-t-2 border-ligne">
       <div className="mx-auto flex max-w-6xl flex-wrap items-end justify-between gap-6 px-5 py-8 text-sm text-gris">
         <div>
-          <p className="text-xl font-extrabold text-bic">Kôrô</p>
+          <LogoKoro className="h-9" />
           <p className="mt-1">Fait à Abidjan, pour les élèves, les parents et les répétiteurs de Côte d&apos;Ivoire.</p>
         </div>
         <nav aria-label="Liens utiles" className="flex flex-wrap gap-x-4 gap-y-2">

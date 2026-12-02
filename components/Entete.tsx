@@ -1,10 +1,12 @@
 import Link from "next/link";
 import MenuMobile from "@/components/MenuMobile";
+import { LogoKoro } from "@/components/Logo";
 import { deconnecter } from "@/lib/actions";
 import { session } from "@/lib/session";
 
 const LIENS = [
-  { href: "/repetiteurs", label: "Trouver un répétiteur" },
+  { href: "/besoin", label: "Trouver un répétiteur" },
+  { href: "/repetiteurs", label: "Les répétiteurs" },
   { href: "/comment-ca-marche", label: "Comment ça marche" },
   { href: "/a-propos", label: "À propos" },
 ];
@@ -26,8 +28,8 @@ export default async function Entete() {
   return (
     <header className="sticky top-0 z-30 border-b-2 border-ligne bg-papier">
       <nav aria-label="Navigation principale" className="relative mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5">
-        <Link href="/" className="text-2xl font-extrabold tracking-tight text-bic" aria-label="Kôrô, accueil">
-          Kôrô
+        <Link href="/" className="flex h-10 items-center" aria-label="Kôrô, accueil">
+          <LogoKoro className="h-10" />
         </Link>
         <div className="hidden items-center gap-6 text-sm md:flex">
           {LIENS.map((l) => (
