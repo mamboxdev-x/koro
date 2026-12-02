@@ -65,8 +65,8 @@ async function PanneauAdmin() {
           </div>
         ))}
       </dl>
-      <Link href="/admin" className="bouton mt-5">
-        {attente > 0 ? "Vérifier les répétiteurs" : "Ouvrir l’administration"}
+      <Link href={attente > 0 ? "/admin?onglet=repetiteurs" : "/admin"} className="bouton mt-5">
+        {attente > 0 ? "Vérifier les répétiteurs" : "Voir les statistiques et les comptes"}
       </Link>
     </section>
   );
