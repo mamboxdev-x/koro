@@ -30,7 +30,8 @@ async function origine() {
 }
 
 const EMAIL_OK = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const TROP = "Trop de tentatives. Réessaie dans quelques minutes.";
+const trop = (minutes: number) =>
+  `Trop d'essais en peu de temps depuis cette connexion. Réessaie dans ${minutes} minutes, ou passe par une autre connexion (wifi ou données mobiles).`;
 
 function verifierMotDePasse(motDePasse: string): string | null {
   if (motDePasse.length < MOT_DE_PASSE_MIN) return `Le mot de passe doit faire au moins ${MOT_DE_PASSE_MIN} caractères.`;
@@ -53,13 +54,25 @@ export async function inscrire(_: Etat, f: FormData): Promise<Etat> {
   if (f.get("accepte_cgu") !== "on")
     return { erreur: "Accepte les conditions d'utilisation et la politique de confidentialité pour continuer." };
 
-  const supabase = await createClient();
-  const cleIp = `inscription:ip:${await ipClient()}`;
-  if (await limiteAtteinte(supabase, [{ cle: cleIp, max: 5, minutes: 60 }])) return { erreur: TROP };
-  await noterTentatives(supabase, [cleIp]);
-
+  // Un mot de passe refusé ne compte pas comme un essai : on vérifie d'abord, on compte ensuite.
   if (await motDePasseCompromis(motDePasse))
-    return { erreur: "Ce mot de passe figure dans une fuite de données connue. Choisis-en un autre." };
+    return {
+      erreur:
+        "Ce mot de passe est connu des pirates : il figure dans une fuite de données d'un autre site. Choisis-en un autre, par exemple une petite phrase.",
+    };
+
+  const supabase = await createClient();
+  // Beaucoup de familles partagent la même adresse internet (opérateur mobile, cybercafé, école) :
+  // la limite par connexion reste large, la limite par e-mail est plus stricte.
+  const cles = [`inscription:ip:${await ipClient()}`, `inscription:email:${email}`];
+  if (
+    await limiteAtteinte(supabase, [
+      { cle: cles[0], max: 20, minutes: 60 },
+      { cle: cles[1], max: 5, minutes: 60 },
+    ])
+  )
+    return { erreur: trop(60) };
+  await noterTentatives(supabase, cles);
 
   const { data, error } = await supabase.auth.signUp({
     email,
@@ -85,14 +98,14 @@ export async function connecter(_: Etat, f: FormData): Promise<Etat> {
 
   const supabase = await createClient();
   const cles = [`connexion:ip:${await ipClient()}`, `connexion:email:${email}`];
-  // 10 échecs par IP en 10 min, 5 échecs par compte en 15 min.
+  // Seuls les échecs comptent : 30 par connexion en 10 min, 8 par compte en 15 min.
   if (
     await limiteAtteinte(supabase, [
-      { cle: cles[0], max: 10, minutes: 10 },
-      { cle: cles[1], max: 5, minutes: 15 },
+      { cle: cles[0], max: 30, minutes: 10 },
+      { cle: cles[1], max: 8, minutes: 15 },
     ])
   )
-    return { erreur: TROP };
+    return { erreur: `${trop(15)} Mot de passe oublié ? Utilise « Mot de passe oublié ».` };
 
   const { error } = await supabase.auth.signInWithPassword({ email, password: motDePasse });
   if (error) {
@@ -119,11 +132,11 @@ export async function demanderReinitialisation(_: Etat, f: FormData): Promise<Et
   const cles = [`reset:ip:${await ipClient()}`, `reset:email:${email}`];
   if (
     await limiteAtteinte(supabase, [
-      { cle: cles[0], max: 5, minutes: 60 },
+      { cle: cles[0], max: 15, minutes: 60 },
       { cle: cles[1], max: 3, minutes: 60 },
     ])
   )
-    return { erreur: TROP };
+    return { erreur: trop(60) };
   await noterTentatives(supabase, cles);
 
   await supabase.auth.resetPasswordForEmail(email, {
