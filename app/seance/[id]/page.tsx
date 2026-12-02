@@ -1,8 +1,9 @@
 import Link from "next/link";
+import { HeureLocale } from "@/components/HeureLocale";
 import { notFound } from "next/navigation";
 import { annulerSeance } from "@/lib/actions";
 import { sessionObligatoire } from "@/lib/session";
-import { dateSeance, fenetreClasse, type Seance } from "@/lib/seances";
+import { fenetreClasse, type Seance } from "@/lib/seances";
 
 export const dynamic = "force-dynamic";
 
@@ -35,7 +36,7 @@ export default async function PageSeance({ params }: { params: Promise<{ id: str
         ← Mon espace
       </Link>
       <p className="mt-4 text-sm font-bold text-gris first-letter:uppercase">
-        {dateSeance(s.debut)}, {s.duree_min} min
+        <HeureLocale iso={s.debut} />, {s.duree_min} min
       </p>
       <h1 className="text-4xl font-extrabold">{s.titre}</h1>
       <p className="mt-1 text-lg text-gris">
@@ -59,7 +60,7 @@ export default async function PageSeance({ params }: { params: Promise<{ id: str
           {f.etat === "bientot" && (
             <p className="text-lg">
               La classe ouvrira 15 minutes avant le début, le{" "}
-              <strong>{dateSeance(new Date(f.ouverture).toISOString())}</strong>.
+              <strong><HeureLocale iso={new Date(f.ouverture).toISOString()} /></strong>.
             </p>
           )}
           {f.etat === "terminee" && <p className="text-lg">Cette séance est terminée.</p>}

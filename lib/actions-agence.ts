@@ -191,3 +191,13 @@ export async function proposer(_: Etat, f: FormData): Promise<Etat> {
   revalidatePath("/admin");
   return { ok: `${choisis.length} répétiteur${choisis.length > 1 ? "s" : ""} proposé${choisis.length > 1 ? "s" : ""} à la famille.` };
 }
+
+// Classe en ligne immédiate --------------------------------------------------------------
+
+export async function ouvrirClasse(demande: string) {
+  const s = await session();
+  if (!s || s.profil.role !== "repetiteur" || !UUID.test(demande)) return;
+  const { data, error } = await s.supabase.rpc("ouvrir_classe", { p_demande: demande });
+  if (error || typeof data !== "string") redirect(`/suivi/${demande}?classe=erreur`);
+  redirect(`/seance/${data}/classe`);
+}

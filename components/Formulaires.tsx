@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useState } from "react";
 import ChampMotDePasse from "@/components/ChampMotDePasse";
 import { connecter, creerSeance, demanderReinitialisation, inscrire, nouveauMotDePasse, rejoindreAvecCode, type Etat } from "@/lib/actions";
 import { MATIERES, NIVEAUX } from "@/lib/seances";
@@ -146,8 +146,9 @@ export function FormulaireSeance() {
             ))}
           </select>
         </Champ>
-        <Champ label="Début (heure d'Abidjan)">
+        <Champ label="Début (à l'heure de ton téléphone)">
           <input name="debut" type="datetime-local" required className="champ" />
+          <DecalageHoraire />
         </Champ>
         <Champ label="Durée">
           <select name="duree_min" className="champ" defaultValue="60">
@@ -230,4 +231,11 @@ export function FormulaireNouveauMotDePasse() {
       </button>
     </form>
   );
+}
+
+/** Envoie le décalage horaire de l'appareil : l'heure saisie est celle de la personne, où qu'elle soit. */
+function DecalageHoraire() {
+  const [decalage, setDecalage] = useState("");
+  useEffect(() => setDecalage(String(new Date().getTimezoneOffset())), []);
+  return <input type="hidden" name="decalage" value={decalage} />;
 }
